@@ -5,11 +5,11 @@
 <p align="center">A free time and earnings tracker for Windows 10 and 11 (x64).<br>One project at a time. No account, ads or subscription.</p>
 
 <p align="center">
-  <strong><a href="https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.1/Lapdesk-3.0.1-Complete.zip">Download Lapdesk 3.0.1 for Windows (ZIP, 5 MB)</a></strong><br>
+  <strong><a href="https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.2/Lapdesk-3.0.2-Complete.zip">Download Lapdesk 3.0.2 for Windows (ZIP, 6 MB)</a></strong><br>
   <a href="docs/guide.md#install-or-upgrade">Install or upgrade</a>
   &nbsp; · &nbsp; <a href="docs/screenshots.md">Screenshots</a>
-  &nbsp; · &nbsp; <a href="https://github.com/big-al-owlgang/LapDesk/releases/tag/v3.0.1">Release notes</a>
-  &nbsp; · &nbsp; <a href="https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.1/SHA256SUMS.txt">SHA-256</a>
+  &nbsp; · &nbsp; <a href="https://github.com/big-al-owlgang/LapDesk/releases/tag/v3.0.2">Release notes</a>
+  &nbsp; · &nbsp; <a href="https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.2/SHA256SUMS.txt">SHA-256</a>
 </p>
 
 Track one project at a time. Each stretch of work is a **lap**. Lapdesk keeps the exact times, rounds the daily total once per project and shows your reportable minutes and earnings together.
@@ -18,7 +18,13 @@ Track one project at a time. Each stretch of work is a **lap**. Lapdesk keeps th
 
 *In this example the clock stopped at 10:15 and a new lap started at 10:25. The ten-minute break is excluded. At $30 an hour, the rounded total of 94 minutes comes to $47.*
 
-## New in 3.0.1 · Two reminders while the clock is stopped
+## What changed in 3.0.2
+
+- **Clearer reminders.** The Windows pop-ups wrap their instructions. Minimizing with a deadline reminder open keeps it available. [See both reminders at larger text sizes](docs/screenshots.md#windows-reminders).
+- **More room for the timer.** Lapdesk fits the Windows work area at launch. Long project names leave the controls in view, and **Stop** keeps the last lap on the clock. [See the compact layout](docs/screenshots.md#small-windows).
+- **More reliable records.** Restore checks daily earnings and protects open work. Laps that cross a clock change show UTC offsets. Planner edits keep the correct month across midnight, and trip costs can appear on their own in the progress bar.
+
+## Reminders while the clock is stopped
 
 Both reminders work from the Windows system tray. Only **Resume the clock?** can start a new lap.
 
@@ -32,15 +38,15 @@ The return prompt is on by default. DataAnnotation detection starts off. Choose 
 
 ## Start tracking
 
-1. Download [**Lapdesk-3.0.1-Complete.zip**](https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.1/Lapdesk-3.0.1-Complete.zip), [check the file](docs/guide.md#check-the-download) and choose **Extract All**. Open **Lapdesk.exe** from the extracted folder. Lapdesk uses [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/).
+1. Download [**Lapdesk-3.0.2-Complete.zip**](https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.2/Lapdesk-3.0.2-Complete.zip), [check the file](docs/guide.md#check-the-download) and choose **Extract All**. Open **Lapdesk.exe** from the extracted folder. Lapdesk uses [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/).
 2. Choose **Add project**, check the starting date, enter your hourly pay in USD and select **Add & open**.
 3. Use **Start lap** and **Stop** throughout your session. Choose **Save project** before switching projects or exiting.
 
-**Updating from 3.0?** Save your current project, exit Lapdesk completely and back up `%LOCALAPPDATA%\Lapdesk-3`. Extract 3.0.1 into a fresh folder. It opens your existing records automatically.
+**Updating from 3.0 or 3.0.1?** Save your current project, exit Lapdesk completely and back up `%LOCALAPPDATA%\Lapdesk-3`. Extract 3.0.2 into a fresh folder. It opens your existing records automatically.
 
-**Coming from 2.9?** Save and exit 2.9 first. Keep a backup and extract 3.0.1 to a new folder. Choose **Import a copy from 2.9** before adding a project. The new version has its own data folder. The two copies do not sync. [Read the upgrade steps](docs/guide.md#install-or-upgrade).
+**Coming from 2.9?** Save and exit 2.9 first. Keep a backup and extract 3.0.2 to a new folder. Choose **Import a copy from 2.9** before adding a project. The new version has its own data folder. The two copies do not sync. [Read the upgrade steps](docs/guide.md#install-or-upgrade).
 
-**Windows security** · This executable is unsigned. SmartScreen may show “Unknown publisher.” Keep Windows protections enabled and scan the download with Defender. [Automated Windows checks](https://github.com/big-al-owlgang/LapDesk/actions/runs/49154424589) covered the tray, all three return choices, browser window titles and the companion with sample pages. Try a sample entry on your PC before you rely on it for paid work.
+**Windows security** · This executable is unsigned. SmartScreen may show “Unknown publisher.” Keep Windows protections enabled and scan the download with Defender. [Automated Windows checks](https://github.com/big-al-owlgang/LapDesk/actions/runs/49157477973) covered the tray, all three return choices, browser window titles and the companion with sample pages. Try a sample entry on your PC before you rely on it for paid work.
 
 ## Keep track of time and pay
 
@@ -71,4 +77,4 @@ Lapdesk keeps records and backups locally in plain text under `%LOCALAPPDATA%\La
 
 To [report a problem](https://github.com/big-al-owlgang/LapDesk/issues), include Windows and Lapdesk versions and steps using a sample project. Keep real names, notes, pay, financial plans and backups private.
 
-[Build and test](docs/build.md) · [Third-party notices](Source/notices.txt) · [3.0](https://github.com/big-al-owlgang/LapDesk/releases/tag/v3.0.0) · [2.9](https://github.com/big-al-owlgang/LapDesk/releases/tag/v2.9.0)
+[Build and test](docs/build.md) · [Third-party notices](Source/notices.txt) · [3.0.1](https://github.com/big-al-owlgang/LapDesk/releases/tag/v3.0.1) · [3.0](https://github.com/big-al-owlgang/LapDesk/releases/tag/v3.0.0) · [2.9](https://github.com/big-al-owlgang/LapDesk/releases/tag/v2.9.0)

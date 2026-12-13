@@ -1,24 +1,24 @@
-# Lapdesk 3.0.1 user guide
+# Lapdesk 3.0.2 user guide
 
-[Download the Windows ZIP](https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.1/Lapdesk-3.0.1-Complete.zip) · [Screenshots](screenshots.md) · [Back to the overview](../README.md)
+[Download the Windows ZIP](https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.2/Lapdesk-3.0.2-Complete.zip) · [Screenshots](screenshots.md) · [Back to the overview](../README.md)
 
 ## Check the download
 
-Use **Lapdesk-3.0.1-Complete.zip** under the release's **Assets**. The two archives GitHub labels “Source code” are for building the app yourself.
+Use **Lapdesk-3.0.2-Complete.zip** under the release's **Assets**. The two archives GitHub labels “Source code” are for building the app yourself.
 
 In the folder where you saved the download, run this in PowerShell.
 
 ```powershell
-Get-FileHash .\Lapdesk-3.0.1-Complete.zip -Algorithm SHA256
+Get-FileHash .\Lapdesk-3.0.2-Complete.zip -Algorithm SHA256
 ```
 
 Compare the whole hash with the one below, ignoring capitalization.
 
 ```text
-4eca8898514568eb6cf20550be38fd55b45866861262b93810b32831c4628055
+33672d7b71b8282e4f048a21ad5a3ed701dded79871b885bc02f38fd92cb587a
 ```
 
-Right-click the ZIP, choose **Extract All**, and choose a folder such as `Documents\Lapdesk\3.0.1`. The enclosed `SHA256.txt` lists hashes for the executable, icon and companion files. To check the executable, run `Get-FileHash .\Lapdesk.exe -Algorithm SHA256` in the extracted folder.
+Right-click the ZIP, choose **Extract All**, and choose a folder such as `Documents\Lapdesk\3.0.2`. The enclosed `SHA256.txt` lists hashes for the executable, icon and companion files. To check the executable, run `Get-FileHash .\Lapdesk.exe -Algorithm SHA256` in the extracted folder.
 
 A matching hash identifies the file. It cannot establish publisher identity or guarantee safety. This build is unsigned. If SmartScreen warns you, choose **Don't run** while you check the file. Use Microsoft Defender to scan the download. Keep the app closed if you see a mismatch or threat alert.
 
@@ -26,9 +26,9 @@ A matching hash identifies the file. It cannot establish publisher identity or g
 
 You can run the extracted executable directly. If you already use Lapdesk, stop the timer, save the project and exit the old version first. Keep the same Windows account, back up the data folder and extract the new version to a fresh folder. Create a new shortcut pointing to the new executable.
 
-**From 3.0** · Version 3.0.1 reads the same `%LOCALAPPDATA%\Lapdesk-3` folder under the same Windows account. Skip the import. Check the existing projects, planner and settings before starting a lap.
+**From 3.0 or 3.0.1** · Version 3.0.2 reads the same `%LOCALAPPDATA%\Lapdesk-3` folder under the same Windows account. Skip the import. Check the existing projects, planner and settings before starting a lap.
 
-**From 2.9** · Import your records before adding any projects in 3.0.1. In 2.9, save your open project and exit the tray app. Back up `%LOCALAPPDATA%\Lapdesk` independently. Open 3.0.1 under the same Windows account and select **Import a copy from 2.9**. Check your projects, existing deadlines, notes and totals. This copies the records and timer settings. Backups stay with their original version.
+**From 2.9** · Import your records before adding any projects in 3.0.2. In 2.9, save your open project and exit the tray app. Back up `%LOCALAPPDATA%\Lapdesk` independently. Open 3.0.2 under the same Windows account and select **Import a copy from 2.9**. Check your projects, existing deadlines, notes and totals. This copies the records and timer settings. Backups stay with their original version.
 
 The 2.9 and 3.x releases share a launch lock. Each series keeps its own data folder. Changes after import do not sync. Stick with one version for paid work.
 
@@ -37,7 +37,7 @@ If Lapdesk reports a missing runtime, install [Microsoft Edge WebView2](https://
 ## Time a work session
 
 1. Select **Add project**. Check the starting date and enter your hourly rate in US dollars.
-2. Choose **Add & open**, then **Start lap**. Use **Stop** when you take a break.
+2. Choose **Add & open**, then **Start lap**. Use **Stop** when you take a break. The clock then shows the last lap until you start another lap or save the project.
 3. Start another lap when you return. To switch projects or quit, stop the current lap and choose **Save project**.
 4. Select a date in the calendar to see exact lap times and rounded totals.
 
@@ -103,7 +103,7 @@ Minimize sends Lapdesk to the system tray by default. Click the green clock near
 
 If you lose track of the tray icon, launch the same Lapdesk shortcut again to reopen the existing window. A project that is still open must be saved before you can exit.
 
-Windows may shorten the description in a pop-up. **Resume the clock?** starts a new lap only if you choose **Yes**. **Are you working?** brings up the timer if you choose **Yes, open Lapdesk**. Start the lap yourself when you are ready.
+Windows reminders wrap their instructions. If a deadline and a return prompt appear together in Lapdesk, you can scroll each reminder separately. **Resume the clock?** starts a new lap only if you choose **Yes**. **Are you working?** brings up the timer if you choose **Yes, open Lapdesk**. Start the lap yourself when you are ready.
 
 [View the Windows prompts and taskbar previews](screenshots.md#windows-reminders)
 
@@ -111,7 +111,7 @@ Windows may shorten the description in a pop-up. **Resume the clock?** starts a 
 
 ## Check time and earnings
 
-Lapdesk adds the exact time for each project and local calendar date before rounding once. A lap that crosses midnight contributes to both dates. The default rounds to the nearest minute, with exact ties going to the even minute. You can select **Round up at 31 seconds** instead. Follow the reporting rules for your project.
+Lapdesk adds the exact time for each project and local calendar date before rounding once. A lap that crosses midnight contributes to both dates. If a clock change affects a lap, the calendar and the laps CSV show the UTC offset at each end. For example, 01:50 at UTC−04:00 to 01:10 at UTC−05:00 represents 20 minutes. The default rounds to the nearest minute, with exact ties going to the even minute. You can select **Round up at 31 seconds** instead. Follow the reporting rules for your project.
 
 Earnings use each day's reportable minutes multiplied by that day's hourly rate and divided by 60. Each day rounds to cents. New rates apply to new work dates. To fix a saved day's rate, edit a lap on that date.
 
@@ -139,4 +139,4 @@ Enter `%LOCALAPPDATA%\Lapdesk-3` in the File Explorer address bar. Keep this fol
 
 Automatic snapshots run at launch and every minute while Lapdesk is running and the computer is awake. The oldest automatic copies rotate out at 1,440 snapshots or 256 MiB, whichever limit comes first. Lapdesk always retains the newest snapshot. Separate copies made before deleting a project, cleaning up logs or restoring a backup do not expire automatically.
 
-Close the current work session before choosing **Backups → Restore backup**. Restoring replaces **all projects and your monthly plan** with the selected snapshot. Lapdesk saves a separate copy of your current data first. Review any lap that was running in the snapshot. For protection from drive failure, keep an independent copy of the data folder on another drive.
+Close Notes and save the open project before choosing **Backups → Restore backup**. Restoring replaces **all projects and your monthly plan** with the selected snapshot. Lapdesk saves a separate copy of your current data first. If you cancel while a snapshot is loading, your current records stay in place. Review any lap that was running in the snapshot. For protection from drive failure, keep an independent copy of the data folder on another drive.

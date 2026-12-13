@@ -70,6 +70,12 @@ func TestNativeTrayAndQuestions(t *testing.T) {
 	if b.tray.active || !visible(h) {
 		t.Fatal("ignored tray opt-out")
 	}
+	b.reminders.plan = reminderPlan{ID: 99, Title: "Task reminder", Project: "Example"}
+	b.message(wmToTray, 0, 0)
+	if b.reminders.popup == 0 || !visible(b.reminders.popup) {
+		t.Fatal("Minimizing lost a pending task alert")
+	}
+	b.reminders.receive(reminderPlan{})
 	showWindow.Call(h, 0)
 	if _, ok := sessionIdleAge(); !ok {
 		t.Fatal("Windows input age unavailable")

@@ -16,6 +16,11 @@ function message(t){
     clearTimeout(timeout)
     timeout=setTimeout(()=>$('msg').textContent='',4500)
 }
+function revealSaveFailure(){
+    // A native reminder closes when clicked. Make its retry controls and
+    // the actual error visible if a background save then failed.
+    if(typeof showSaveFailure==='function')showSaveFailure(session).catch(()=>{})
+}
 async function commit(fn,success='',restore=false){
     if(busy)return
     busy=true
@@ -147,6 +152,7 @@ async function answerResume(id,action,at=Date.now()){
             return true
         }catch(err){
             $('resumeError').textContent='Could not save your choice. The clock is still stopped. '+(err.message||String(err))
+            revealSaveFailure()
             return false
         }finally{busy=false}
     }
@@ -273,10 +279,11 @@ function flushNotes(){
         noteIndicators()
         const next={...db,profiles:db.profiles.slice()}
         next.profiles[e.p]={...profile,notes:text}
-        try{await writeState(next)}
+        let stopped
+        try{stopped=await writeState(next)}
         catch(err){throw Error('Could not save notes. Your text is still here. '+(err.message||String(err)))}
         db=next
-        if(autoStoppedLap())draw()
+        if(stopped||autoStoppedLap())draw()
         e.problem=''
         markNotes()
         return true
@@ -285,7 +292,7 @@ function flushNotes(){
 function whenText(point){
     const shifted=new Date(point.time+point.offset*60000).toISOString()
     const clock=shifted.slice(11,point.time%1000?23:19)
-    const zone='UTC'+(point.offset>=0?'+':'−')+pad(Math.floor(Math.abs(point.offset)/60))+':'+pad(Math.abs(point.offset)%60)
+    const zone='UTC'+utcOffset(point.offset).replace('-','−')
     return human(shifted.slice(0,10))+' · '+clock+' '+zone
 }
 function intervalText(pair){
@@ -989,6 +996,20 @@ function backupTime(filename){
     if(!m)throw Error('Unrecognized backup.')
     return Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6],+m[7])
 }
+function validateBackup(candidate){
+    Plan.requireValid(candidate.plan)
+    const amount=n=>Number.isSafeInteger(n)&&n>=0
+    if(!Array.isArray(candidate.profiles)||candidate.profiles.length!==candidate.projects.length||
+       !Array.isArray(candidate.log)||!candidate.log.every(row=>row&&Number.isInteger(row.p)&&candidate.projects[row.p]&&Array.isArray(row.days)))
+        throw Error('Invalid project list or financial history.')
+    for(const profile of candidate.profiles){
+        const book=profile.book
+        if(typeof book!=='object'||Array.isArray(book)||!Object.entries(book).every(([date,d])=>
+            Plan.validDate(date)&&d&&amount(d.gross)&&amount(d.minutes)&&amount(d.rate)&&d.rate<=9999999))
+            throw Error('Invalid daily earnings. Choose another backup.')
+        sumBook(book)
+    }
+}
 async function pollBackup(){
     try{latestBackup=await backupStatus(session)}
     catch(e){latestBackup={issue:String(e)}}
@@ -1003,9 +1024,11 @@ function updateFoot(){
     $('foot').textContent='Lapdesk 3.0.2   •   '+status+'   •   Backups run every minute while Lapdesk is open. Amounts shown in USD.'
 }
 $('backups').onclick=async()=>{
+    if(busy||editor||$('modal').open)return
     await pollBackup()
     let files=[],error=latestBackup?.issue
     try{files=await listBackups(session)}catch(e){error=String(e)}
+    if(busy||editor||$('modal').open)return
     const disabled=!files.length||db.open!=null
     const issue=error?'<p class="error">'+esc(error)+'</p>':''
     const info='<p class="hint">Lapdesk backs up at launch and every minute while open. After each new backup, it removes the oldest automatic copies to stay within 1,440 copies or 256 MiB, whichever comes first. The newest copy is always kept.</p><p class="hint">Backups made before project deletion, log cleanup or a restore never expire automatically.</p>'
@@ -1014,16 +1037,22 @@ $('backups').onclick=async()=>{
     const controls=disabled?'<p class="hint">'+(db.open!=null?'Stop and save your project before restoring a backup.':'No backups available.')+'</p>':
         '<label>Choose a backup to restore<select id="copy">'+files.map(name=>'<option value="'+esc(name)+'">'+(name.startsWith('Before-delete-')?'Before deletion · ':name.startsWith('Before-cleanup-')?'Before log cleanup · ':'')+fmtWhen(backupTime(name))+'</option>').join('')+'</select></label><small>Restoring replaces all projects, history and monthly goals with the chosen snapshot. A separate copy of the current data is kept. A running lap in that snapshot will be stopped at the backup time.</small>'
     dialog('Local backups',info+status+issue+folder+controls,disabled?null:'Restore backup',async()=>{
-        const filename=$('copy').value,t=backupTime(filename)
+        const picker=$('copy'),filename=picker.value,t=backupTime(filename)
+        const stillOpen=()=>$('modal').open&&$('copy')===picker&&picker.value===filename
+        if(picker.disabled||!stillOpen())return
+        picker.disabled=$('confirm').disabled=true
         try{
-            const candidate=normalise(await loadBackup(session,filename),t)
-            Plan.requireValid(candidate.plan)
+            const raw=await loadBackup(session,filename)
+            if(!stillOpen()||busy||editor||db.open!=null)return
+            const candidate=normalise(raw,t)
+            validateBackup(candidate)
             const live=running(candidate)
             if(live)live.e=Math.max(live.s+1,t)
             expireTasks(candidate,Date.now())
             if(!confirm('Restore '+candidate.projects.length+' project(s) and '+candidate.laps.length+' lap(s) from '+fmtWhen(t)+'? Your current records will be backed up first.'))return
-            commit(()=>{db=candidate;day=new Date(t);resumed=false},'Backup restored.',true)
-        }catch(e){message('Cannot restore backup. '+e)}
+            await commit(()=>{db=candidate;day=new Date(t);resumed=false},'Backup restored.',true)
+        }catch(e){if(stillOpen())message('Cannot restore backup. '+e)}
+        finally{if(stillOpen())picker.disabled=$('confirm').disabled=false}
     })
     $('folder').onclick=async()=>{try{await showBackups(session)}catch(e){message(String(e))}}
 }
@@ -1059,16 +1088,19 @@ function report(now){
         sum+=n;rules.add(rule)
         html+='<div class="line tot"><div class="reportName"><b>'+esc(db.projects[p])+'</b>'+(prof.archived?' <small>· Archived</small>':taskComplete(prof,now)?' <small>· Complete</small>':'')+'<br><small class="dayPay">'+pay+'</small></div><div class="right"><b>'+amount(n)+'</b><br><small>Exact '+exact(ms)+'</small></div></div>'
         for(const l of ls){
-            const live=l.e==null&&l.y===now
+            const live=l.e==null&&l.y===now&&now<start(day,1)
             const action=live?'<small>Live</small>':db.open!=null?'<small>'+(l.draft?'Open':'Saved')+'</small>':'<button class="flat" data-edit="'+l.i+'">Edit</button>'
             const badge=l.manual?'Manual':l.edited?'Edited':l.deadlineStop?'Deadline':l.idleStop?'Auto-stop':''
-            html+='<div class="row"><small>'+time(l.x)+' – '+(live?'Now':l.y===start(day,1)?'24:00:00':time(l.y))+(badge?'<span class="origin">'+badge+'</span>':'')+'</small><b>'+duration(l.y-l.x)+'</b>'+action+'</div>'
+            const [a,b]=lapOffsets(l.x,l.y)
+            const end=live?'Now':l.y===start(day,1)?'24:00:00':time(l.y)
+            const interval=a?time(l.x)+' UTC'+a+'<br>'+end+' UTC'+b:time(l.x)+' – '+end
+            html+='<div class="row"><small>'+interval+(badge?'<span class="origin">'+badge+'</span>':'')+'</small><b>'+duration(l.y-l.x)+'</b>'+action+'</div>'
         }
     }
     if(rows.length)html='<div class="summary"><div class="amount">'+amount(sum)+'</div><small>Sum of project minutes &nbsp; · &nbsp; Exact '+exact(total(rows))+'</small></div>'+html
     else html='<div class="empty"><h2>'+(db.projects.length?'No laps on this day':'Ready for your first lap?')+'</h2>'+(db.projects.length?'Select a marked date to review your time.':'Add a project and its hourly pay to start.')+'</div>'
     if($('report').dataset.content!==html){$('report').innerHTML=html;$('report').dataset.content=html}
-    $('note').textContent=rows.length?'Rounded once per project per day. '+(rules.size===1?ruleName([...rules][0])+'.':'Using each saved rule.')+(rows.some(l=>l.e==null)?' Includes running time.':''):''
+    $('note').textContent=rows.length?'Rounded once per project per day. '+(rules.size===1?ruleName([...rules][0])+'.':'Using each saved rule.')+(now<start(day,1)&&rows.some(l=>l.e==null)?' Includes running time.':''):''
 }
 function finance(now){
     const prof=selected()
@@ -1130,6 +1162,7 @@ async function updateTasks(fn){
             if($('roster'))$('roster').refresh?.()
         }catch(err){
             taskProblem='Could not save the task update. '+(err.message||String(err))
+            revealSaveFailure()
             taskRetry=Date.now()+4000
             lastPlan=''
             if(editor)editor.problem=taskProblem
@@ -1225,7 +1258,7 @@ function tick(force=false){
     if(force||live&&!document.querySelector('#days .today.worked')&&date.slice(0,7)===key(day).slice(0,7))cal(now)
     if(!force&&!live)return
     const ended=db.laps.at(-1)
-    const stopped=autoStoppedLap()||(ended?.draft&&ended.deadlineStop?ended:null)
+    const stopped=ended?.draft&&ended.p===db.open&&ended.e!=null?ended:null
     $('clock').textContent=duration(live?Math.max(0,now-live.s):stopped?stopped.e-stopped.s:0)
     if(db.open!=null){
         const laps=db.laps.filter(l=>l.draft)
@@ -1256,7 +1289,8 @@ function draw(){
     $('project').title=has?db.projects[db.selected]:''
     $('projectLabel').textContent=open?'Project open':'Project'
     $('new').hidden=open
-    $('status').textContent=live?'Running':done?(open&&db.laps.at(-1)?.deadlineStop?'Last lap':'Complete'):autoStoppedLap()?'Auto-stopped':open?'Ready for a lap':'Current lap'
+    const lastLap=open&&db.laps.at(-1)?.draft
+    $('status').textContent=live?'Running':lastLap?(autoStoppedLap()&&!done?'Auto-stopped':'Last lap'):done?'Complete':open?'Ready for a lap':'Current lap'
     $('toggle').className=live?'mint stop':open?'mint resume':'mint'
     $('toggle').disabled=!!(done&&open&&!live)
     $('toggle').textContent=live?'Stop':done?(open?'Complete':'Edit project'):open?'Start lap':has?'Open project':db.projects.length?'View archived':'Get started'

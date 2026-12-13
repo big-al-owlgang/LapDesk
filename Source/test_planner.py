@@ -241,6 +241,32 @@ def main():
         assert ev('db.log.length===18&&db.open===null&&db.plan.goals[0]===null')
         assert not errors,errors
         print('Drag and keyboard priority, settings, rate isolation, rollback, removal, due warning, escaping, reloading, backup restore and independent timer passed.')
+        ev("""()=>{
+            db.plan=Plan.empty()
+            db.plan.preferences.live=true
+            Plan.setTrip(db.plan,{name:'Winter',from:'2026-12-28',to:'2026-12-29',cost:300000,hours:0})
+            draw()
+        }""")
+        assert p.is_visible('#goalStrip') and 'Winter' in txt('#goalStrip')
+        ev("""()=>{
+            db.plan=Plan.empty()
+            db.plan.preferences.live=true
+            Plan.revise(db.plan,'2027-01','bill',{name:'Future',cents:100,due:1,repeat:false,limit:0})
+            draw()
+            PlanUI.update(mock,false)
+        }""")
+        assert p.is_hidden('#goalStrip') and not p.locator('#goalStrip').text_content()
+        ev('mock=+new Date(2026,11,31,23,59,59);tick(true)')
+        click('#planTab');click('#newGoal')
+        fill('#itemName','December only');fill('#goalValue','100');p.uncheck('#goalRepeat')
+        assert 'December 2026' in txt('#form')
+        ev('mock+=2000;tick(true)')
+        click('#confirm')
+        assert ev("db.plan.goals.at(-1).versions[0].from==='2026-12'")
+        click('#workTab')
+        assert 'Future' in txt('#goalStrip') and 'December only' not in txt('#goalStrip')
+        assert not errors,errors
+        print('Vacation-only funding, stale progress and New Year during a goal edit passed.')
         b.close()
 if __name__=='__main__':
     main()

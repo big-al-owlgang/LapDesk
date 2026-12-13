@@ -100,15 +100,10 @@ func (r *reminderWindow) showDialog(b []byte) {
 		return
 	}
 	r.popup = win
-	var rect, area struct{ left, top, right, bottom int32 }
+	var rect screenRect
 	ok, _, _ := shellUser.NewProc("GetWindowRect").Call(win, uintptr(unsafe.Pointer(&rect)))
-	got, _, _ := shellUser.NewProc("SystemParametersInfoW").Call(0x30, 0, uintptr(unsafe.Pointer(&area)), 0) // SPI_GETWORKAREA
-	if ok != 0 && got != 0 {
-		x := max(area.left, area.right-(rect.right-rect.left)-18)
-		y := max(area.top, area.bottom-(rect.bottom-rect.top)-18)
-		if r.kind != taskNotice {
-			y = area.top + 18
-		}
+	if area, available := desktopArea(); ok != 0 && available {
+		x, y := area.reminderOrigin(rect.right-rect.left, rect.bottom-rect.top, r.kind == taskNotice)
 		shellUser.NewProc("SetWindowPos").Call(win, ^uintptr(0), uintptr(x), uintptr(y), 0, 0, 0x11) // topmost, no activation or resize
 	}
 	shellUser.NewProc("ShowWindow").Call(win, 4) // SW_SHOWNOACTIVATE

@@ -5,6 +5,13 @@ const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())
 const localDate=t=>key(new Date(t))
 const time=t=>new Date(t).toTimeString().slice(0,8)
 const stamp=t=>localDate(t)+'T'+time(t)+'.'+String(t%1000).padStart(3,'0')
+// On a clock-change lap, local readings alone can make the end appear
+// earlier than the start. Add ISO offsets only to the affected pair.
+const utcOffset=n=>(n<0?'-':'+')+pad(Math.floor(Math.abs(n)/60))+':'+pad(Math.abs(n)%60)
+function lapOffsets(x,y){
+    const a=-new Date(x).getTimezoneOffset(),b=-new Date(y).getTimezoneOffset()
+    return a===b?['','']:[utcOffset(a),utcOffset(b)]
+}
 const start=(d,i=0)=>+new Date(d.getFullYear(),d.getMonth(),d.getDate()+i)
 const duration=t=>[Math.floor(t/3600000),Math.floor(t/60000)%60,Math.floor(t/1000)%60].map(pad).join(':')
 const exact=t=>duration(t)+(t%1000?'.'+String(t%1000).padStart(3,'0'):'')
@@ -409,7 +416,10 @@ function lapsCSV(state){
             const prof=state.profiles[p],entry=prof.book[date]
             const n=entry?.minutes??roundMinutes(total(ls),state.rule)
             const summary=[total(ls)/1000,Math.floor(n/60)+'h '+n%60+'m',n,prof.date,decimal(entry?.rate),decimal(entry?.gross),(entry?.rule??state.rule)==='31'?'31 seconds':'Nearest, ties to even',entry?'Saved':'Rate needed']
-            ls.sort((a,b)=>a.x-b.x).forEach((l,i)=>rows.push([date,csvName(state.projects[p]),stamp(l.x),stamp(l.y),(l.y-l.x)/1000,...(i?summary.map(()=>''):summary)]))
+            ls.sort((a,b)=>a.x-b.x).forEach((l,i)=>{
+                const [from,to]=lapOffsets(l.x,l.y)
+                rows.push([date,csvName(state.projects[p]),stamp(l.x)+from,stamp(l.y)+to,(l.y-l.x)/1000,...(i?summary.map(()=>''):summary)])
+            })
         }
     }
     return csvText(rows)

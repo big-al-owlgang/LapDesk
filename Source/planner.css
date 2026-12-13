@@ -229,7 +229,11 @@ dialog.tripDialog {width:575px;max-height:94vh}
 #tripImpact {margin:12px 0 9px}
 .tripMonth {border-top:1px solid #dfe9e8;margin-top:10px;padding-top:10px;font-size:13px;gap:7px}
 .tripMonth strong {color:#0c6856}
-.tripRisk {font-size:12px;color:#97570d;margin-top:8px}
+.tripRisk {font-size:12px;color:#97570d;margin-top:8px;overflow-wrap:anywhere}
+#planTimer .pair,.planActions,.monthPicker,#toolRow {flex-wrap:wrap}
+@media(min-width:1021px){
+ header {flex-wrap:wrap;min-height:66px;height:auto;padding:9px 0}
+}
 #tripImpact .planWarning {padding:10px 12px}
 #tripImpact .deadlineRow {font-size:12px}
 .tripDialog .line:last-child {margin-top:12px}

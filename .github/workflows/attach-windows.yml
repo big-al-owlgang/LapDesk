@@ -1,0 +1,30 @@
+name: Attach the verified Windows build to the 2.9 draft
+on:
+  push:
+    branches: [release/v2.9.0]
+    paths: [Lapdesk-2.9-Complete.zip]
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    if: github.repository == 'big-al-owlgang/LapDesk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the archive and attach it to the existing draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          file=Lapdesk-2.9-Complete.zip
+          expected=49e78c49c76722b054ea1a1e004856bd7714d99a2731ac42eaa5e44976085202
+          test "$(gh api "$api/commits/v2.9.0" --jq .sha)" = c4cdc644f68c4aff3efaf049a4e641aa4198490d
+          test "$(gh api "$api/releases/480550725" --jq '.draft and .tag_name == "v2.9.0"')" = true
+          gh api -H "Accept: application/vnd.github.raw+json" "$api/contents/$file?ref=$GITHUB_SHA" > "$file"
+          printf '%s  %s\n' "$expected" "$file" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          gh release upload v2.9.0 "$file" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY"

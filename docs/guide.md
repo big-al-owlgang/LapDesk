@@ -1,6 +1,6 @@
 # Lapdesk 3.0.1 user guide
 
-[Download the Windows ZIP](https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.1/Lapdesk-3.0.1-Complete.zip) · [Back to the overview](../README.md)
+[Download the Windows ZIP](https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.1/Lapdesk-3.0.1-Complete.zip) · [Screenshots](screenshots.md) · [Back to the overview](../README.md)
 
 ## Check the download
 
@@ -55,7 +55,7 @@ Lapdesk watches for the next keyboard or mouse input in your Windows session aft
 
 If a task expires while the question is open, the deadline takes priority. The project becomes complete. Any earlier inactivity stop stays in effect.
 
-[See the lap review screen](review.png)
+[See the lap review screen](review.png) · [Compare the two Windows reminders](screenshots.md#windows-reminders)
 
 ## Optional DataAnnotation reminders
 
@@ -67,6 +67,8 @@ Lapdesk asks **Are you working?** after it has detected DataAnnotation with the 
 | --- | --- | --- |
 | Browser window titles | Visible and minimized browser windows with “DataAnnotation” or “Data Annotation” in their titles | No extra setup. It can miss background tabs or match an unrelated page. |
 | Browser extension | HTTPS tabs on `dataannotation.tech` and its subdomains, including background tabs | Requires the included Companion in each Chrome or Edge profile you want to use. |
+
+[Compare both settings screens](screenshots.md#dataannotation-settings)
 
 ### Set up the optional extension
 
@@ -98,6 +100,12 @@ To reopen a project, go to **Manage projects → Complete → Edit details**, se
 ## Minimize and reopen
 
 Minimize sends Lapdesk to the system tray by default. Click the green clock near the Windows clock to reopen the window. Check the hidden icons arrow if needed. Right-click for **Open Lapdesk** or **Exit**. If you prefer the taskbar, turn off **Minimize to system tray** under **Settings**.
+
+If you lose track of the tray icon, launch the same Lapdesk shortcut again to reopen the existing window. A project that is still open must be saved before you can exit.
+
+Windows may shorten the description in a pop-up. **Resume the clock?** starts a new lap only if you choose **Yes**. **Are you working?** brings up the timer if you choose **Yes, open Lapdesk**. Start the lap yourself when you are ready.
+
+[View the Windows prompts and taskbar previews](screenshots.md#windows-reminders)
 
 ![Settings for inactivity, return prompts, tray behavior and daily rounding](settings.png)
 

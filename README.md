@@ -5,18 +5,34 @@
 <p align="center">A free time and earnings tracker for Windows 10 and 11 (x64).<br>One project at a time. No account, ads or subscription.</p>
 
 <p align="center">
-  <strong><a href="https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.1/Lapdesk-3.0.1-Complete.zip">Download Lapdesk 3.0.1 for Windows</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/big-al-owlgang/LapDesk/releases/tag/v3.0.1">Release notes and checksums</a>
-  &nbsp; · &nbsp; <a href="docs/guide.md">User guide</a>
+  <strong><a href="https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.1/Lapdesk-3.0.1-Complete.zip">Download Lapdesk 3.0.1 for Windows (ZIP, 5 MB)</a></strong><br>
+  <a href="docs/guide.md#install-or-upgrade">Install or upgrade</a>
+  &nbsp; · &nbsp; <a href="docs/screenshots.md">Screenshots</a>
+  &nbsp; · &nbsp; <a href="https://github.com/big-al-owlgang/LapDesk/releases/tag/v3.0.1">Release notes</a>
+  &nbsp; · &nbsp; <a href="https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.1/SHA256SUMS.txt">SHA-256</a>
 </p>
 
-Start the clock when you begin working. Stop for a break and start another **lap** when you come back. Lapdesk keeps the exact times, adds up your laps by project and day, and shows the hours, total reportable minutes and earnings together.
+Track one project at a time. Each stretch of work is a **lap**. Lapdesk keeps the exact times, rounds the daily total once per project and shows your reportable minutes and earnings together.
 
-![Lapdesk showing three laps and a 90-minute workday for an example project](docs/overview.png)
+[![Lapdesk timing a third lap, with a task deadline, a calendar and 94 minutes of work so far](docs/timer-running.png)](docs/timer-running.png)
+
+*In this example the clock stopped at 10:15 and a new lap started at 10:25. The ten-minute break is excluded. At $30 an hour, the rounded total of 94 minutes comes to $47.*
+
+## New in 3.0.1 · Two reminders while the clock is stopped
+
+Both reminders work from the Windows system tray. Only **Resume the clock?** can start a new lap.
+
+| Returning after an inactivity stop | DataAnnotation is open |
+| :--- | :--- |
+| [![Resume the clock? Yes, Snooze 2 min or Exit project](docs/windows-resume.png)](docs/windows-resume.png) | [![Are you working? Yes, open Lapdesk or Ask later](docs/windows-work.png)](docs/windows-work.png) |
+| **Yes** starts a fresh lap when you click. **Snooze 2 min** leaves the clock stopped. **Exit project** opens [your laps for review](docs/review.png). You press **Save project** yourself. | **Yes, open Lapdesk** brings the timer forward. You choose a project and start the clock yourself. **Ask later** waits another interval, 30 minutes by default. |
+| [How to resume after a break](docs/guide.md#return-after-an-inactivity-stop) | [Choose window titles or the optional browser extension](docs/guide.md#optional-dataannotation-reminders) |
+
+The return prompt is on by default. DataAnnotation detection starts off. Choose **Settings → DataAnnotation** to turn it on and set the interval. An open tab alone never adds paid time.
 
 ## Start tracking
 
-1. Download **Lapdesk-3.0.1-Complete.zip**, [check the file](docs/guide.md#check-the-download) and choose **Extract All**. Open **Lapdesk.exe** from the extracted folder. Lapdesk uses [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/).
+1. Download [**Lapdesk-3.0.1-Complete.zip**](https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.1/Lapdesk-3.0.1-Complete.zip), [check the file](docs/guide.md#check-the-download) and choose **Extract All**. Open **Lapdesk.exe** from the extracted folder. Lapdesk uses [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/).
 2. Choose **Add project**, check the starting date, enter your hourly pay in USD and select **Add & open**.
 3. Use **Start lap** and **Stop** throughout your session. Choose **Save project** before switching projects or exiting.
 
@@ -26,24 +42,14 @@ Start the clock when you begin working. Stop for a break and start another **lap
 
 **Windows security** · This executable is unsigned. SmartScreen may show “Unknown publisher.” Keep Windows protections enabled and scan the download with Defender. [Automated Windows checks](https://github.com/big-al-owlgang/LapDesk/actions/runs/49154424589) covered the tray, all three return choices, browser window titles and the companion with sample pages. Try a sample entry on your PC before you rely on it for paid work.
 
-## New in 3.0.1 · Reminders when the clock is stopped
-
-**Back from a break?** After an inactivity stop, the next keyboard or mouse input brings up **Resume the clock?** Choose **Yes** to start a new lap now, **Snooze 2 min** to ask again or **Exit project** to [review your laps](docs/review.png) and press **Save project** yourself. The break stays off the clock.
-
-![Resume the clock after an inactivity stop](docs/resume.png)
-
-**Forgot to start the timer?** Under **Settings → DataAnnotation**, choose browser window titles or the optional Chrome and Edge extension for background tabs. With the clock stopped, the default interval is 30 minutes. **Yes, open Lapdesk** brings you back to the timer to choose a project and start it yourself. Detection starts off. Both prompts work while Lapdesk is minimized.
-
-[Set up DataAnnotation reminders](docs/guide.md#optional-dataannotation-reminders) · [See the settings](docs/detection.png) · [Review the companion source](Companion)
-
 ## Keep track of time and pay
 
 - **Calendar and reports** — Check exact times, choose daily rounding, copy a saved entry or export laps and project history as CSV.
 - **Deadlines and breaks** — Set an optional countdown from task acceptance. Snooze or dismiss reminders. The timer can stop at a deadline or after a configurable period of inactivity.
 - **Notes and corrections** — Add, edit or remove a lap with an explanation. Review the change history alongside your project notes.
-- **Backups** — Keep tracking from the system tray. Lapdesk takes a local snapshot at launch and every minute while running.
+- **Tray and backups** — Minimize to the green clock near the Windows clock. Lapdesk takes a local snapshot at launch and every minute while running.
 
-[Task reminder](docs/reminder.png) · [Project log](docs/log.png) · [Timer settings](docs/settings.png)
+[User guide](docs/guide.md) · [Task reminder](docs/reminder.png) · [Project log](docs/log.png) · [Timer settings](docs/settings.png)
 
 ## Make Ends Meet
 

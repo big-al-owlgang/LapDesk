@@ -91,4 +91,8 @@ func TestLiveCompanion(t *testing.T) {
 		}
 		fmt.Printf("open=%t\n", want)
 	}
+	// Keep listening until the driver has checked the final response.
+	var done [1]byte
+	_, err = os.Stdin.Read(done[:])
+	check(t, err)
 }

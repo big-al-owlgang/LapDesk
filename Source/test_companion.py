@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as d, (sync_playwright() if '--browser' in sy
     subprocess.run(['go', 'test', '-buildvcs=false', '-c', '-o', str(program), '.'], cwd=base, check=True)
     server = subprocess.Popen([program, '-test.v', '-test.run=^TestLiveCompanion$'],
                               env={**os.environ,'LAPDESK_COMPANION_TEST':'1'},
-                              stdout=subprocess.PIPE, text=True)
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     try:
         assert 'RUN' in server.stdout.readline()
         assert 'listening' in server.stdout.readline()
@@ -27,9 +27,20 @@ with tempfile.TemporaryDirectory() as d, (sync_playwright() if '--browser' in sy
                 str(Path(d)/'profile'), executable_path=os.getenv('CHROMIUM',p.chromium.executable_path),
                 headless=True, ignore_default_args=['--disable-extensions'], args=['--no-sandbox',f'--disable-extensions-except={ext}',f'--load-extension={ext}'])
             context.route('https://**/*', lambda r: r.fulfill(body='<title>Example task</title>', content_type='text/html'))
-            worker = (context.service_workers or [context.wait_for_event('serviceworker',timeout=8000)])[0]
+            # Playwright may emit the worker event before the script has run.
+            for attempt in range(80):
+                context.pages[0].wait_for_timeout(125)
+                workers=[w for w in context.service_workers if w.url.endswith('/companion.js')]
+                if workers and workers[0].evaluate("typeof refresh==='function'"):
+                    worker=workers[0]
+                    break
+            else:
+                raise AssertionError([w.url for w in context.service_workers])
+            print('Worker started',worker.url)
             def verify(opened):
                 title=worker.evaluate('async()=>{await refresh();return chrome.action.getTitle({})}')
+                if 'Connected' not in title:
+                    print(worker.evaluate("""async()=>{try{const r=await post('');return [r.status,await r.text()]}catch(e){return String(e)}}"""))
                 assert ('Connected' in title and ('tab open' in title)==opened),title
                 context.pages[0].wait_for_timeout(250)
             verify(False)
@@ -43,6 +54,8 @@ with tempfile.TemporaryDirectory() as d, (sync_playwright() if '--browser' in sy
             task.close()
             verify(False)
             context.close()
+        server.stdin.write('1')
+        server.stdin.close()
         assert server.wait(timeout=5)==0
         print(server.stdout.read().strip())
         print('Background tab detected, unrelated site ignored and last tab closure received.')

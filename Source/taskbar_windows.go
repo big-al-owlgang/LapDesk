@@ -173,7 +173,7 @@ func (b *taskbar) showResume(id int) {
 		return
 	}
 	end := time.UnixMilli(b.clock.resume.End).Format("3:04:05 PM")
-	b.resumeWindow.receive(reminderPlan{ID: id, Title: "Resume the clock?", Project: "Stopped at " + end + ". Yes starts a new lap now. Exit project lets you review before saving."})
+	b.resumeWindow.receive(reminderPlan{ID: id, Title: "Resume the clock?", Project: "Stopped at " + end + ". Yes starts a new lap now.\r\nExit project lets you review your laps before saving."})
 }
 
 func (b *taskbar) refresh() {

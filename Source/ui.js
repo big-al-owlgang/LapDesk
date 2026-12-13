@@ -1000,7 +1000,7 @@ async function pollBackup(){
 }
 function updateFoot(){
     const status=latestBackup?.issue?'Backup issue. Select Backups for details.':latestBackup?.timestamp?'Last local backup at '+time(latestBackup.timestamp)+'.':'Checking local backups…'
-    $('foot').textContent='Lapdesk 3.0.1   •   '+status+'   •   Backups run every minute while Lapdesk is open. Amounts shown in USD.'
+    $('foot').textContent='Lapdesk 3.0.2   •   '+status+'   •   Backups run every minute while Lapdesk is open. Amounts shown in USD.'
 }
 $('backups').onclick=async()=>{
     await pollBackup()

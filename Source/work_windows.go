@@ -155,7 +155,7 @@ func (w *workWatcher) poll() {
 	}
 	if w.window.plan.ID == 0 {
 		w.serial++
-		w.window.receive(reminderPlan{ID: w.serial, Title: "Are you working?", Project: "DataAnnotation is open and the clock is stopped. Open Lapdesk to choose a project and start a lap."})
+		w.window.receive(reminderPlan{ID: w.serial, Title: "Are you working?", Project: "DataAnnotation is open and the clock is stopped.\r\nOpen Lapdesk to choose a project and start a lap."})
 	}
 }
 func (w *workWatcher) answer(yes bool) {

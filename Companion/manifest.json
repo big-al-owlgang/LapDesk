@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lapdesk Companion",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAue04rHo/xEnaRW2f0WGar2+4Scm03/Dka3t7N0oQv5+ERs8ygZgWCJOwi6rT9hHJZM7r6LgDr7pS+tnWZOhjKMqIziuxHkJ3blLFqAwjmzCqRAyjzqoUlE0C7kPTWrTX/B4VGaINqV/qMq4Q3sS8NGeC3BNVwWf38Zrt45I+kkPThy0u4wer256xK4ybYMX0H+2BJObSRNxuMdyEQZ5izadclQjuwKy/6lSlhpjKMIyjzcTHYqzvTNallpQHdvOVbG9mEt2xLj7p2mB++Ive7ZCJOrVNyBcv4rXoQFawW2nW9tqF1UGQH6T6p+rStelWAZNVaOmDaY2rEb4InbbHhwIDAQAB",
   "description": "Tell Lapdesk on this PC if a DataAnnotation tab is open so it can remind you to start the clock.",
   "permissions": [

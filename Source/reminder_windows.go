@@ -66,20 +66,32 @@ func (r *reminderWindow) receive(plan reminderPlan) {
 		return
 	}
 	if !fresh {
-		if r.popup != 0 && plan.Snooze != "" {
-			r.setText(r.popup, 3, plan.Snooze)
+		if r.popup != 0 && r.kind == taskNotice {
+			r.setText(r.popup, 11, plan.Project)
+			if button, _, _ := shellUser.NewProc("GetDlgItem").Call(r.popup, 3); button != 0 {
+				if plan.Snooze == "" {
+					showWindow.Call(button, 0)
+				} else {
+					r.setText(r.popup, 3, plan.Snooze)
+					showWindow.Call(button, 4)
+				}
+			}
 		}
 		return
 	}
 	foreground, _, _ := shellUser.NewProc("GetForegroundWindow").Call()
-	if foreground == r.parent && r.kind != workNotice {
+	minimized, _, _ := shellUser.NewProc("IsIconic").Call(r.parent)
+	if foreground == r.parent && minimized == 0 && r.kind != workNotice {
 		return
 	} // in-app controls are already visible
+	r.showDialog(reminderTemplate(plan.Snooze != "", r.kind))
+}
+func (r *reminderWindow) showDialog(b []byte) {
 	var module windows.Handle
 	if err := windows.GetModuleHandleEx(windows.GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, nil, &module); err != nil {
 		return
 	}
-	b := reminderTemplate(plan.Snooze != "", r.kind)
+
 	win, _, _ := shellUser.NewProc("CreateDialogIndirectParamW").Call(uintptr(module), uintptr(unsafe.Pointer(&b[0])), 0, r.callback, 0)
 	runtime.KeepAlive(b)
 	if win == 0 {

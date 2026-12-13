@@ -39,6 +39,10 @@ const (
 )
 
 func reminderTemplate(snooze bool, kind dialogKind) []byte {
+	return dialogTemplate(snooze, kind, 10)
+}
+
+func dialogTemplate(snooze bool, kind dialogKind, points uint16) []byte {
 	b := make([]byte, 0, 512)
 	word := func(x uint16) { b = binary.LittleEndian.AppendUint16(b, x) }
 	dword := func(x uint32) { b = binary.LittleEndian.AppendUint32(b, x) }
@@ -59,8 +63,15 @@ func reminderTemplate(snooze bool, kind dialogKind) []byte {
 	}
 	word(0)
 	word(0)
-	word(240)
-	word(104)
+	// Dialog units scale with the chosen font. Keep four lines of room for
+	// instructions, and more space for project names of up to 120 characters.
+	const width = 258
+	buttonY := uint16(74)
+	if kind == taskNotice {
+		buttonY = 108
+	}
+	word(width)
+	word(buttonY + 32)
 	word(0)
 	word(0)
 	if kind == resumeNotice {
@@ -70,7 +81,7 @@ func reminderTemplate(snooze bool, kind dialogKind) []byte {
 	} else {
 		str("Lapdesk · Task reminder")
 	}
-	word(10)
+	word(points)
 	str("Segoe UI")
 	control := func(class, id, x, y, w, h uint16, style uint32, text string) {
 		for len(b)%4 != 0 {
@@ -88,24 +99,26 @@ func reminderTemplate(snooze bool, kind dialogKind) []byte {
 		str(text)
 		word(0)
 	}
-	control(0x82, 10, 11, 9, 218, 17, 0x80, "")    // SS_NOPREFIX
-	control(0x82, 11, 11, 28, 218, 38, 0x4080, "") // SS_ENDELLIPSIS
+	control(0x82, 10, 11, 9, width-22, 15, 0x80, "") // SS_NOPREFIX
+	// SS_EDITCONTROL wraps at words, including long, unbroken names. The
+	// ellipsis style forces even a tall static label onto a single line.
+	control(0x82, 11, 11, 26, width-22, buttonY-30, 0x2080, "")
 	if kind == resumeNotice {
 		// IDCANCEL (2) only snoozes. No default action starts the clock.
-		control(0x80, 6, 11, 72, 46, 21, 0x10000, "Yes")
-		control(0x80, 2, 62, 72, 87, 21, 0x10000, "Snooze 2 min")
-		control(0x80, 4, 154, 72, 75, 21, 0x10000, "Exit project")
+		control(0x80, 6, 11, buttonY, 50, 22, 0x10000, "Yes")
+		control(0x80, 2, 66, buttonY, 92, 22, 0x10000, "Snooze 2 min")
+		control(0x80, 4, 163, buttonY, 84, 22, 0x10000, "Exit project")
 		return b
 	}
 	if kind == workNotice {
-		control(0x80, 6, 11, 72, 113, 21, 0x10000, "Yes, open Lapdesk")
-		control(0x80, 2, 130, 72, 99, 21, 0x10000, "Ask later")
+		control(0x80, 6, 11, buttonY, 128, 22, 0x10000, "Yes, open Lapdesk")
+		control(0x80, 2, 145, buttonY, 102, 22, 0x10000, "Ask later")
 		return b
 	}
 	if snooze {
-		control(0x80, 3, 11, 72, 108, 21, 0x10000, "Snooze")
+		control(0x80, 3, 11, buttonY, 122, 22, 0x10000, "Snooze")
 	}
-	control(0x80, 2, 128, 72, 101, 21, 0x10000, "Dismiss")
+	control(0x80, 2, 139, buttonY, 108, 22, 0x10000, "Dismiss")
 	return b
 }
 

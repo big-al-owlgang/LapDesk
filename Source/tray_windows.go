@@ -125,6 +125,11 @@ func (b *taskbar) trayMessage(msg, wp, lp uintptr) bool {
 			b.resumeWindow.plan.ID = 0
 			b.showResume(b.pending)
 		}
+		if iconic != 0 && b.reminders.popup == 0 && b.reminders.plan.ID > 0 {
+			current := b.reminders.plan
+			b.reminders.plan.ID = 0
+			b.reminders.receive(current)
+		}
 		return true
 	case wmOpenLapdesk:
 		t.restore()

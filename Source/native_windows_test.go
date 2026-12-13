@@ -85,6 +85,7 @@ func TestNativeTrayAndQuestions(t *testing.T) {
 		if r.popup == 0 || !visible(r.popup) {
 			t.Fatal("native prompt not visible", r.kind)
 		}
+		checkReminderText(t, r)
 		button, _, _ := shellUser.NewProc("GetDlgItem").Call(r.popup, id)
 		if button == 0 {
 			t.Fatal("missing button", id)
@@ -113,9 +114,54 @@ func TestNativeTrayAndQuestions(t *testing.T) {
 		t.Fatal("restore command failed")
 	}
 	showWindow.Call(h, 0)
-	b.reminders.receive(reminderPlan{ID: 1, Title: "Task reminder", Snooze: "Snooze"})
+	b.reminders.receive(reminderPlan{ID: 1, Title: "Task reminder", Project: strings.Repeat("W", 120) + "  (+12 more)", Snooze: "Snooze 5 min"})
+	checkReminderText(t, &b.reminders)
+	b.reminders.receive(reminderPlan{ID: 1, Title: "Task reminder", Project: "Due now"})
+	snooze, _, _ := shellUser.NewProc("GetDlgItem").Call(b.reminders.popup, 3)
+	if visible(snooze) {
+		t.Fatal("Snooze still visible immediately before expiry")
+	}
+	b.reminders.receive(reminderPlan{ID: 1, Title: "Task reminder", Project: "Sample", Snooze: "Snooze 1 min"})
 	checkButton(&b.reminders, 3)
 	if !strings.Contains(script, "replyToTask?.(1,true)") {
 		t.Fatal(script)
+	}
+}
+
+// Measure the controls using the real dialog font. A large empty label
+// can still truncate the first line if an ellipsis style is accidentally set.
+func checkReminderText(t *testing.T, r *reminderWindow) {
+	t.Helper()
+	for _, id := range []uintptr{10, 11, 2, 3, 4, 6} {
+		control, _, _ := shellUser.NewProc("GetDlgItem").Call(r.popup, id)
+		if control == 0 {
+			continue
+		}
+		var label [512]uint16
+		length, _, _ := readTitle.Call(control, uintptr(unsafe.Pointer(&label[0])), uintptr(len(label)))
+		if length == 0 {
+			continue
+		}
+		var area struct{ left, top, right, bottom int32 }
+		shellUser.NewProc("GetClientRect").Call(control, uintptr(unsafe.Pointer(&area)))
+		dc, _, _ := shellUser.NewProc("GetDC").Call(control)
+		font, _, _ := shellUser.NewProc("SendMessageW").Call(control, 0x31, 0, 0)
+		sel := gdi.NewProc("SelectObject")
+		old, _, _ := sel.Call(dc, font)
+		rect := area
+		flags := uintptr(0x400 | 0x800)
+		if id == 11 {
+			flags |= 0x10 | 0x2000 // DT_WORDBREAK | DT_EDITCONTROL
+			style, _, _ := shellUser.NewProc("GetWindowLongW").Call(control, ^uintptr(15))
+			if style&0xc000 != 0 {
+				t.Error("message would be shortened to one line")
+			}
+		}
+		height, _, _ := shellUser.NewProc("DrawTextW").Call(dc, uintptr(unsafe.Pointer(&label[0])), length, uintptr(unsafe.Pointer(&rect)), flags)
+		sel.Call(dc, old)
+		shellUser.NewProc("ReleaseDC").Call(control, dc)
+		if height == 0 || rect.right > area.right || rect.bottom > area.bottom {
+			t.Errorf("window %d control %d needs %dx%d, available %dx%d", r.kind, id, rect.right, rect.bottom, area.right, area.bottom)
+		}
 	}
 }

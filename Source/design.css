@@ -198,16 +198,16 @@ dialog.lapDialog{width:520px;max-height:94vh}
 #idleInNotes{margin:0 0 14px}
 .idleSettings{background:#eef7f4;border:1px solid #d5e9e1;border-radius:12px;padding:15px 16px;margin-bottom:21px}
 .idleSwitch{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px;margin:0}
-:is(#idleEnabled,#trayEnabled){appearance:none;flex:none;position:relative;width:42px;height:24px;margin:0;padding:0;background:#788b91;border:0;border-radius:14px;cursor:pointer}
-:is(#idleEnabled,#trayEnabled):checked{background:#10735e}
-:is(#idleEnabled,#trayEnabled):before{content:"";position:absolute;top:3px;left:3px;height:18px;width:18px;background:#fff;border-radius:50%}
-:is(#idleEnabled,#trayEnabled):checked:before{left:21px}
+:is(#idleEnabled,#trayEnabled,#plannerEnabled){appearance:none;flex:none;position:relative;width:42px;height:24px;margin:0;padding:0;background:#788b91;border:0;border-radius:14px;cursor:pointer}
+:is(#idleEnabled,#trayEnabled,#plannerEnabled):checked{background:#10735e}
+:is(#idleEnabled,#trayEnabled,#plannerEnabled):before{content:"";position:absolute;top:3px;left:3px;height:18px;width:18px;background:#fff;border-radius:50%}
+:is(#idleEnabled,#trayEnabled,#plannerEnabled):checked:before{left:21px}
 #limitRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:14px}
 #limitRow label{font-weight:400;margin:0}
 #limitRow .pair{gap:7px}
 #limitRow #idleLimit{margin:0;width:79px;padding:8px 6px 8px 10px}
 #idlePolicy{margin:13px 0 0;color:#436560}
-@media(forced-colors:active){:is(#idleEnabled,#trayEnabled){appearance:auto}:is(#idleEnabled,#trayEnabled):before{display:none}}
+@media(forced-colors:active){:is(#idleEnabled,#trayEnabled,#plannerEnabled){appearance:auto}:is(#idleEnabled,#trayEnabled,#plannerEnabled):before{display:none}}
 
 /* Review legacy saves in one project at a time. */
 .cleanupBar,.choiceBar,.emptyRow,.choiceBar label{display:flex;align-items:center;gap:12px}

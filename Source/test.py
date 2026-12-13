@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 import os, csv, io, json
 base=Path(__file__).resolve().parent
 html=(base/'app.html').read_text()
-for marker,name in [('/*DESIGN*/','design.css'),('/*LEDGER*/','ledger.js'),('/*UI*/','ui.js')]:
+for marker,name in [('/*DESIGN*/','design.css'),('/*PLANCSS*/','planner.css'),('/*PLAN*/','plan.js'),('/*PLANNER*/','planner.js'),('/*LEDGER*/','ledger.js'),('/*UI*/','ui.js')]:
     html=html.replace(marker,(base/name).read_text())
 errors=[]
 def receive_dialog(d):

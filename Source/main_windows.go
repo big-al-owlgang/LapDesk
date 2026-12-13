@@ -26,6 +26,15 @@ var ledger string
 //go:embed ui.js
 var ui string
 
+//go:embed plan.js
+var planModel string
+
+//go:embed planner.js
+var planner string
+
+//go:embed planner.css
+var plannerStyle string
+
 //go:embed design.css
 var design string
 
@@ -56,16 +65,20 @@ func run() error {
 	if base == "" {
 		return errors.New("Cannot locate Local AppData.")
 	}
-	dir := filepath.Join(base, "Lapdesk")
+	stable := filepath.Join(base, "Lapdesk")
+	if err := os.MkdirAll(stable, 0700); err != nil {
+		return err
+	}
+	dir := filepath.Join(base, "Lapdesk-3")
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
 	}
-	lock, e := windows.CreateFile(ptr(filepath.Join(dir, "app.lock")), windows.GENERIC_WRITE, 0, nil, windows.OPEN_ALWAYS, windows.FILE_ATTRIBUTE_NORMAL, 0)
+	lock, e := windows.CreateFile(ptr(filepath.Join(stable, "app.lock")), windows.GENERIC_WRITE, 0, nil, windows.OPEN_ALWAYS, windows.FILE_ATTRIBUTE_NORMAL, 0)
 	if e != nil {
 		if e == windows.ERROR_SHARING_VIOLATION && restoreExisting() {
 			return nil
 		}
-		return errors.New("Could not lock the timer file. Check whether Lapdesk is already open.\n" + e.Error())
+		return errors.New("Close Lapdesk 2.9 first. Only one copy of Lapdesk can run at a time.\n" + e.Error())
 	}
 	defer windows.CloseHandle(lock)
 	if v, err := webviewloader.GetInstalledVersion(); err != nil || v == "" {
@@ -131,6 +144,12 @@ func run() error {
 			}
 			return store.readIdle(), nil
 		},
+		"readOriginal": func(key string) (string, error) {
+			if key != token {
+				return "", denied
+			}
+			return readOriginal(stable)
+		},
 		"readState": func(key string) (string, error) {
 			if key != token {
 				return "", denied
@@ -194,7 +213,7 @@ func run() error {
 	bar.rememberSize()
 	bar.accept(indicatorFor([]byte(store.current())))
 	bar.setupPreviews()
-	w.SetHtml(strings.NewReplacer("/*DESIGN*/", design, "/*LEDGER*/", ledger, "/*UI*/", strings.Replace(ui, "SESSION_TOKEN", token, 1)).Replace(page))
+	w.SetHtml(strings.NewReplacer("/*DESIGN*/", design, "/*PLANCSS*/", plannerStyle, "/*PLAN*/", planModel, "/*PLANNER*/", planner, "/*LEDGER*/", ledger, "/*UI*/", strings.Replace(ui, "SESSION_TOKEN", token, 1)).Replace(page))
 	w.Run()
 	return nil
 }

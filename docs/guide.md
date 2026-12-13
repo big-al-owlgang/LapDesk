@@ -1,30 +1,34 @@
-# Lapdesk 2.9 user guide
+# Lapdesk 3.0 user guide
 
-[Download the Windows ZIP](https://github.com/big-al-owlgang/LapDesk/releases/download/v2.9.0/Lapdesk-2.9-Complete.zip) · [Back to the overview](../README.md)
+[Download the Windows ZIP](https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.0/Lapdesk-3.0-Complete.zip) · [Back to the overview](../README.md)
 
 ## Check the download
 
-Use **Lapdesk-2.9-Complete.zip** under the release's **Assets**. The two archives GitHub labels “Source code” are for building the app yourself.
+Use **Lapdesk-3.0-Complete.zip** under the release's **Assets**. The two archives GitHub labels “Source code” are for building the app yourself.
 
 In the folder where you saved the download, run this in PowerShell.
 
 ```powershell
-Get-FileHash .\Lapdesk-2.9-Complete.zip -Algorithm SHA256
+Get-FileHash .\Lapdesk-3.0-Complete.zip -Algorithm SHA256
 ```
 
 Compare the whole hash with the one below, ignoring capitalization.
 
 ```text
-49e78c49c76722b054ea1a1e004856bd7714d99a2731ac42eaa5e44976085202
+fc9e782a2b4cd597147d21012c45e0cac048bab62b45c55de95316ef6d7874d2
 ```
 
-Right-click the ZIP, choose **Extract All**, and choose a folder such as `Documents\Lapdesk\2.9`. The enclosed `SHA256.txt` lists the hashes for the executable and icon. To check the executable, run `Get-FileHash .\Lapdesk.exe -Algorithm SHA256` in the extracted folder.
+Right-click the ZIP, choose **Extract All**, and choose a folder such as `Documents\Lapdesk\3.0`. The enclosed `SHA256.txt` lists the hashes for the executable and icon. To check the executable, run `Get-FileHash .\Lapdesk.exe -Algorithm SHA256` in the extracted folder.
 
 A matching hash identifies the file. It cannot establish publisher identity or guarantee safety. This build is unsigned. If SmartScreen warns you, choose **Don't run** while you check the file. Use Microsoft Defender to scan the download. Keep the app closed if you see a mismatch or threat alert.
 
 ## Install or upgrade
 
 You can run the extracted executable directly. If you already use Lapdesk, stop the timer, save the project and exit the old version first. Keep the same Windows account, back up the data folder and extract the new version to a fresh folder. Create a new shortcut pointing to the new executable.
+
+**Import your 2.9 records before adding any projects in 3.0.** In 2.9, save your open project and exit the tray app. Back up `%LOCALAPPDATA%\Lapdesk` independently. Open 3.0 under the same Windows account and select **Import a copy from 2.9**. Check your projects, existing deadlines, notes and totals. This copies the records and timer settings. Backups stay with their original version.
+
+Version 3.0 writes to `%LOCALAPPDATA%\Lapdesk-3`. The two versions share an application lock. They keep separate records and changes do not sync. Stick with one version for paid work.
 
 If Lapdesk reports a missing runtime, install [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) from Microsoft.
 
@@ -77,10 +81,14 @@ The withholding estimates use fixed budgeting percentages of 35% for tax and 25%
 
 A save creates a financial row only when a work date's reportable time or earnings changes. To remove eligible empty saves from older versions, select the closed project and use **Project log → Clean up empty saves**. Select the rows and confirm. Lapdesk makes a recovery copy first.
 
+## Optional planning
+
+[Make Ends Meet](planning.md) uses saved earnings to fund monthly bills, savings and vacation costs. It includes day-off comparisons and deadline warnings. To hide the planner, turn off **Settings → Show Make Ends Meet tab**. You can use all timer features without a budget.
+
 ## Backups and privacy
 
-Enter `%LOCALAPPDATA%\Lapdesk` in the File Explorer address bar. Keep this folder private. Records, notes and backups are plain text. The current data file is `time.json` and the previous save is `time.json.bak`.
+Enter `%LOCALAPPDATA%\Lapdesk-3` in the File Explorer address bar. Keep this folder private. Records, notes and backups are plain text. The current data file is `time.json` and the previous save is `time.json.bak`.
 
 Automatic snapshots run at launch and every minute while Lapdesk is running and the computer is awake. The oldest automatic copies rotate out at 1,440 snapshots or 256 MiB, whichever limit comes first. Lapdesk always retains the newest snapshot. Separate copies made before deleting a project, cleaning up logs or restoring a backup do not expire automatically.
 
-Close the current work session before choosing **Backups → Restore backup**. Restoring replaces **all projects** with the selected snapshot. Lapdesk saves a separate copy of your current data first. Review any lap that was running in the snapshot. For protection from drive failure, keep an independent copy of the data folder on another drive.
+Close the current work session before choosing **Backups → Restore backup**. Restoring replaces **all projects and your monthly plan** with the selected snapshot. Lapdesk saves a separate copy of your current data first. Review any lap that was running in the snapshot. For protection from drive failure, keep an independent copy of the data folder on another drive.

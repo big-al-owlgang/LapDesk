@@ -26,6 +26,9 @@ async function commit(fn,success='',restore=false){
         await writeState(db,restore)
         $('modal').close()
         if(success)message(typeof success==='function'?success(result):success)
+        if(!restore&&db.plan?.preferences?.celebrate&&!db.hidePlanner){
+            try{PlanUI.celebrate(old)}catch{ /* A planner alert never rolls back a saved lap. */ }
+        }
         return true
     }catch(e){
         db=JSON.parse(old)
@@ -530,6 +533,8 @@ $('settings').onclick=()=>{
         '<p class="hint" id="idlePolicy"></p></div>'+
         '<div class="idleSettings traySettings"><label for="trayEnabled" class="idleSwitch"><span>Minimize to system tray</span><input id="trayEnabled" type="checkbox" role="switch"></label>'+
         '<small>Click the green clock near the Windows clock to reopen Lapdesk. Look under Show hidden icons if needed.</small></div>'+
+        '<div class="idleSettings traySettings"><label class="idleSwitch">Show Make Ends Meet tab<input type="checkbox" id="plannerEnabled" role="switch"></label>'+
+        '<small>Optional monthly planner. Hiding it also hides goal progress, bill dates and celebrations. Your plan stays saved.</small></div>'+
         '<label>Daily rounding per project<select id="rule"><option value="even">Nearest minute · exact ties to even</option><option value="31">Round up at 31 seconds</option></select></label>'+
         '<p class="hint">Lapdesk adds up your laps before rounding each day. Dates you’ve already saved keep their rounding rule.</p>'
     dialog('Timer settings',body,'Save',()=>{
@@ -537,8 +542,10 @@ $('settings').onclick=()=>{
         const minutes=$('idleEnabled').checked?$('idleLimit').valueAsNumber:0
         if($('idleEnabled').checked&&(!Number.isInteger(minutes)||minutes<1||minutes>1440))return message('Choose a whole number from 1 to 1,440 minutes.')
         const tray=$('trayEnabled').checked
-        commit(()=>{db.rule=rule;db.idleMinutes=minutes;db.tray=tray},'Timer settings saved.')
+        const hidePlanner=!$('plannerEnabled').checked
+        commit(()=>{db.rule=rule;db.idleMinutes=minutes;db.tray=tray;db.hidePlanner=hidePlanner},'Timer settings saved.')
     })
+    $('plannerEnabled').checked=!db.hidePlanner
     $('trayEnabled').checked=db.tray!==false
     $('rule').value=db.rule
     $('idleEnabled').checked=!!db.idleMinutes
@@ -839,7 +846,7 @@ async function pollBackup(){
 }
 function updateFoot(){
     const status=latestBackup?.issue?'Backup issue. Select Backups for details.':latestBackup?.timestamp?'Last local backup at '+time(latestBackup.timestamp)+'.':'Checking local backups…'
-    $('foot').textContent=status+'   •   Backups run every minute while Lapdesk is open. Amounts shown in USD.'
+    $('foot').textContent='Lapdesk 3.0   •   '+status+'   •   Backups run every minute while Lapdesk is open. Amounts shown in USD.'
 }
 $('backups').onclick=async()=>{
     await pollBackup()
@@ -851,11 +858,12 @@ $('backups').onclick=async()=>{
     const folder='<button id="folder" class="flat" type="button">Open backups folder</button>'
     const status=latestBackup?.timestamp?'<div class="info">Last backup · '+fmtWhen(latestBackup.timestamp)+'</div>':''
     const controls=disabled?'<p class="hint">'+(db.open!=null?'Stop and save your project before restoring a backup.':'No backups available.')+'</p>':
-        '<label>Choose a backup to restore<select id="copy">'+files.map(name=>'<option value="'+esc(name)+'">'+(name.startsWith('Before-delete-')?'Before deletion · ':name.startsWith('Before-cleanup-')?'Before log cleanup · ':'')+fmtWhen(backupTime(name))+'</option>').join('')+'</select></label><small>Restoring replaces your current projects and history with the chosen snapshot. A separate copy of the current data is kept. A running lap in that snapshot will be stopped at the backup time.</small>'
+        '<label>Choose a backup to restore<select id="copy">'+files.map(name=>'<option value="'+esc(name)+'">'+(name.startsWith('Before-delete-')?'Before deletion · ':name.startsWith('Before-cleanup-')?'Before log cleanup · ':'')+fmtWhen(backupTime(name))+'</option>').join('')+'</select></label><small>Restoring replaces all projects, history and monthly goals with the chosen snapshot. A separate copy of the current data is kept. A running lap in that snapshot will be stopped at the backup time.</small>'
     dialog('Local backups',info+status+issue+folder+controls,disabled?null:'Restore backup',async()=>{
         const filename=$('copy').value,t=backupTime(filename)
         try{
             const candidate=normalise(await loadBackup(session,filename),t)
+            Plan.requireValid(candidate.plan)
             const live=running(candidate)
             if(live)live.e=Math.max(live.s+1,t)
             expireTasks(candidate,Date.now())
@@ -870,13 +878,14 @@ function cal(now){
  $('month').textContent=day.toLocaleString('en-US',{month:'long',year:'numeric'})
  let html='Su Mo Tu We Th Fr Sa'.split(' ').map(d=>'<small>'+d+'</small>').join('')+'<i></i>'.repeat(first.getDay())
  const marked=new Set()
+ const due=PlanUI.dueDays(key(first).slice(0,7))
  for(let l of db.laps){
  let a=Math.max(+first,l.s),b=Math.min(+new Date(y,m+1,1),l.e??now)
  while(a<b){marked.add(new Date(a).getDate());a=start(new Date(a),1)}
  }
  for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
  let d=new Date(y,m,i)
- html+='<button data-day="'+i+'" class="'+(marked.has(i)?'worked ':'')+(key(d)===key(new Date(now))?'today ':'')+(i===day.getDate()?'selected':'')+'">'+i+'</button>'
+ html+='<button data-day="'+i+'" '+(due.has(i)?'title="Goal due · Open Make Ends Meet for details" ':'')+'class="'+(due.has(i)?'dueDay ':'')+(marked.has(i)?'worked ':'')+(key(d)===key(new Date(now))?'today ':'')+(i===day.getDate()?'selected':'')+'">'+i+'</button>'
  }
  $('days').innerHTML=html
 }
@@ -1056,6 +1065,7 @@ function tick(force=false){
     noteClock()
     const live=running(db),wall=Date.now(),date=localDate(wall)
     const now=live?Math.min(wall,selected()?.task?.dueAt??wall):wall
+    if($('modal').open&&$('restDeadlines'))PlanUI.tickDeadlines(wall)
     if(last!==date){if(last===key(day))day=new Date(now);last=date;force=true}
     if(force||live&&!document.querySelector('#days .today.worked')&&date.slice(0,7)===key(day).slice(0,7))cal(now)
     if(!force&&!live)return
@@ -1071,7 +1081,11 @@ function tick(force=false){
         $('entryHint').textContent=db.selected!=null?(taskComplete(selected())?'To reopen this project, choose Edit details and change Status to Active.':'Open a project to start a new entry. Saved laps stay on your calendar.'):db.projects.length?'Restore an archived project or add a new one.':'Add a project to begin. Only one project can be open at a time.'
     }
     report(now)
-    if(force||Math.floor(now/1000)!==latestTick){finance(now);latestTick=Math.floor(now/1000)}
+    if(force||Math.floor(now/1000)!==latestTick){
+        finance(now)
+        PlanUI.update(now,force)
+        latestTick=Math.floor(now/1000)
+    }
 }
 function draw(){
     markNotes()
@@ -1114,6 +1128,7 @@ async function init(){
     await setNotesOpen(session,false)
     const raw=await readState(session)
     db=normalise(raw,Date.now())
+    PlanUI.init()
     resumed=!!running(db)
     if(db.laps.at(-1)?.draft&&db.laps.at(-1).deadlineStop)day=new Date(db.laps.at(-1).e-1)
     if(JSON.stringify(db)!==raw)await writeState(db)

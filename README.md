@@ -2,45 +2,55 @@
 
 <h1 align="center">Lapdesk</h1>
 
-<p align="center">A free time and earnings tracker for Windows 10 and 11 (x64).</p>
+<p align="center">A free time and earnings tracker for Windows 10 and 11 (x64).<br>One project at a time. No account, ads or subscription.</p>
 
 <p align="center">
-  <strong><a href="https://github.com/big-al-owlgang/LapDesk/releases/download/v2.9.0/Lapdesk-2.9-Complete.zip">Download Lapdesk 2.9 for Windows</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/big-al-owlgang/LapDesk/releases/tag/v2.9.0">Release notes and checksums</a>
+  <strong><a href="https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.0/Lapdesk-3.0-Complete.zip">Download Lapdesk 3.0 for Windows</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/big-al-owlgang/LapDesk/releases/tag/v3.0.0">Release notes and checksums</a>
   &nbsp; · &nbsp; <a href="docs/guide.md">User guide</a>
 </p>
 
-Lapdesk records each stretch of work as a **lap**. Start when you begin work, stop for a break, and save when you're ready to switch projects. The calendar shows your exact times alongside the rounded minutes you can report.
+Start the clock when you begin working. Stop for a break and start another **lap** when you come back. Lapdesk keeps the exact times, adds up your laps by project and day, and shows the hours, total reportable minutes and earnings together.
 
-![Lapdesk showing three work sessions, 90 reportable minutes, and $45 in earnings for a sample project](docs/overview.png)
+![Lapdesk showing three laps and a 90-minute workday for an example project](docs/overview.png)
 
-## Get started
+## Start tracking
 
-1. Download **Lapdesk-2.9-Complete.zip** above. Right-click the ZIP in File Explorer and choose **Extract All**.
-2. Check the file using the [verification steps](docs/guide.md#check-the-download), then open **Lapdesk.exe**. No installer or administrator access is needed. Lapdesk uses the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
-3. Choose **Add project**, enter a name and hourly rate, and select **Add & open**.
-4. Press **Start lap** when you begin working. Use **Stop** for breaks and **Save project** to finish the entry.
+1. Download **Lapdesk-3.0-Complete.zip**, [check the file](docs/guide.md#check-the-download) and choose **Extract All**. Open **Lapdesk.exe** from the extracted folder. Lapdesk uses [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/).
+2. Choose **Add project**, check the starting date, enter your hourly pay in USD and select **Add & open**.
+3. Use **Start lap** and **Stop** throughout your session. Choose **Save project** before switching projects or exiting.
 
-**Windows security** — This build is unsigned. SmartScreen may show “Unknown publisher.” Keep Windows protections enabled. The app was built and tested on Linux with simulated Windows input and browser integration. The native Windows tray, reminders and taskbar still need verification on Windows.
+**Coming from 2.9?** Save and exit 2.9 first. Keep a backup and extract 3.0 to a new folder. Choose **Import a copy from 2.9** before adding a project. The new version has its own data folder. The two copies do not sync. [Read the upgrade steps](docs/guide.md#install-or-upgrade).
 
-## What you can track
+**Windows security** · This executable is unsigned. SmartScreen may show “Unknown publisher.” Keep Windows protections enabled and scan the download with Defender. We tested the calculations and interface on Linux using simulated Windows input. The native Windows tray, taskbar, reminders and installer-free launch still need verification on Windows.
 
-- **Time and pay** — Track one open project at a time. See hours and minutes, total minutes, daily earnings and suggested amounts to set aside.
-- **Deadlines** — Enter when you accepted a task and how long you have. The deadline runs through breaks. Only work laps count toward pay.
-- **Corrections** — Add, edit or remove a lap with an explanation. Review changes alongside your project notes.
-- **Reports** — Copy a saved entry or export CSV files for laps, daily pay and the project log.
-- **Backups** — Lapdesk takes local snapshots at launch and every minute while running, including when minimized.
+## Keep track of time and pay
 
-[See a task reminder](docs/reminder.png) · [View the project log](docs/log.png) · [Explore timer settings](docs/settings.png)
+- **Calendar and reports** — Check exact times, choose daily rounding, copy a saved entry or export laps and project history as CSV.
+- **Deadlines and breaks** — Set an optional countdown from task acceptance. Snooze or dismiss reminders. The timer can stop at a deadline or after a configurable period of inactivity.
+- **Notes and corrections** — Add, edit or remove a lap with an explanation. Review the change history alongside your project notes.
+- **Backups** — Keep tracking from the system tray. Lapdesk takes a local snapshot at launch and every minute while running.
+
+[Task reminder](docs/reminder.png) · [Project log](docs/log.png) · [Timer settings](docs/settings.png)
+
+## New in 3.0 · Make Ends Meet
+
+**The planner is optional.** Lapdesk opens on Timer. To keep just the clock, turn off **Settings → Show Make Ends Meet tab**. Funding progress, bill dates on the timer calendar and celebrations are all off by default.
+
+In **Make Ends Meet**, put bills and savings in the order you want to fund them. Saved earnings fill goals after estimated reserves of 35% for tax and 25% for other expenses. Add outside income separately, check off paid bills and carry savings forward. Lapdesk never moves money or connects to a bank.
+
+![Example monthly plan with $1,200 funded, $525 remaining and a daily target of 3 hours 30 minutes](docs/monthly.png)
+
+**Can I take today off?** Compare the average work needed with and without today. Check projects ending in the next 24 hours or in 24–48 hours before deciding. A day off never pauses a deadline.
+
+**Planning a vacation?** Pick the first and last days away. See estimated take-home pay you might miss, optional trip costs and how the workload changes in each month. Review bills and project deadlines before saving the trip.
+
+[Compare a day off](docs/day-off.png) · [Preview a vacation](docs/vacation.png) · [Financial calendar](docs/calendar.png) · [Optional live progress](docs/live-progress.png) · [Planner guide](docs/planning.md)
 
 ## Privacy and support
 
-Lapdesk requires no account or subscription. It keeps your records in plain text under `%LOCALAPPDATA%\Lapdesk`. Anyone with access to that folder can read your data. Keep an independent backup on another drive.
+Lapdesk keeps records and backups locally in plain text under `%LOCALAPPDATA%\Lapdesk-3`. Keep an independent backup and protect access to that folder. The estimates are for personal planning. Verify your reporting rules, pay and taxes independently.
 
-To [report a problem](https://github.com/big-al-owlgang/LapDesk/issues), include your Windows and Lapdesk versions and instructions for reproducing it with a sample project. Keep real project names, pay, notes, exports and backup files private.
+To [report a problem](https://github.com/big-al-owlgang/LapDesk/issues), include Windows and Lapdesk versions and steps using a sample project. Keep real names, notes, pay, financial plans and backups private.
 
-## Source
-
-[Build and test Lapdesk](docs/build.md) · [Third-party notices](Source/notices.txt)
-
-Lapdesk is free to download and use. The notices above apply to the listed dependencies.
+[Build and test](docs/build.md) · [Third-party notices](Source/notices.txt) · [Previous release 2.9](https://github.com/big-al-owlgang/LapDesk/releases/tag/v2.9.0)

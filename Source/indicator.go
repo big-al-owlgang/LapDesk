@@ -23,7 +23,7 @@ const (
 	ready    = "Ready"
 	timing   = "Running"
 	stopped  = "Last lap"
-	appTitle = "Lapdesk 2.9"
+	appTitle = "Lapdesk 3.0"
 )
 
 func indicatorFor(data []byte) lapIndicator {

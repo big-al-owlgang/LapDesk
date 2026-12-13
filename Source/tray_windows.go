@@ -16,7 +16,7 @@ const (
 	trayVersion   = 4
 	trayOpen      = 10
 	trayQuit      = 11
-	restoreSignal = "Local\\Lapdesk.OpenWindow.29"
+	restoreSignal = "Local\\Lapdesk.OpenWindow.30"
 )
 
 var notifyIcon = windows.NewLazySystemDLL("shell32.dll").NewProc("Shell_NotifyIconW")

@@ -1,0 +1,244 @@
+/* The planner shares the clock's ink, teal and mint palette. */
+header {gap:14px}
+header>.pair:first-child {gap:8px}
+#toolRow {gap:9px}
+#toolRow .flat {font-size:13px}
+.viewNav {display:inline-flex;align-items:center;gap:3px;border-radius:11px;padding:4px;background:#e5eeed}
+.viewNav button {display:inline-flex;align-items:center;gap:6px;padding:8px 13px;color:#4b636c;background:none;border:0;font-size:13px;white-space:nowrap}
+.viewNav [aria-pressed=true] {background:#fff;color:#0b6555;box-shadow:0 1px 4px #173a4522;border-radius:8px}
+#planTab[aria-pressed=true] {background:#116b5b;color:#fff}
+header nav {margin-right:auto}
+#importBanner,#planTimer,#goalStrip {border-radius:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 16px;background:#e4f5ee;color:#135549;margin-bottom:12px;border:1px solid #d3ebe2}
+#importBanner button,#planTimer button {font-size:13px;padding:7px 12px}
+#miniStatus {font-size:13px;margin-left:8px}
+#miniProject {overflow-wrap:anywhere}
+#miniStop {color:#90331e;background:#ffede7;border-color:#f5cabf}
+#goalStrip {margin:9px 0 0;width:100%;font-weight:500;gap:16px;font-size:13px;justify-content:flex-start}
+#goalStrip span {display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+#goalStrip span:first-child {font-weight:600;max-width:40%}
+#goalStrip span:last-child {margin-left:auto}
+#goalStrip svg {flex:none}
+#goalStrip progress {flex:1;max-width:235px;min-width:65px}
+#days .dueDay:before {content:'';width:6px;height:6px;position:absolute;top:5px;right:6px;border-radius:20px;background:#d68a38}
+#days .selected.dueDay:before {background:#ffe6a7}
+#planView {min-width:0}
+#planContents h2 {font-size:17px;font-weight:650}
+#planContents h3 {font-size:15px;margin:16px 0 6px}
+.planHead,.planActions,.monthPicker,.planHead button,.goalLine,.goalSub,.goalSym,.goalRow,.covered,.moneyLine,.sourceItem,.rateLink,.dueLink,.dayActions,.fundTotal {display:flex;align-items:center;gap:8px}
+.planHead {justify-content:space-between;flex-wrap:wrap;gap:9px;padding:8px 0 15px}
+.planHead button {font-size:13px;justify-content:center}
+.monthPicker {gap:10px}
+#planContents .monthPicker h2 {font-size:22px;letter-spacing:-.6px;white-space:nowrap}
+.monthPicker button:not(.flat) {padding:7px}
+.addGreen {background:#116b5b;color:white;border-color:#116b5b;padding:10px 16px}
+#planOptions {padding:10px 12px}
+.planSummary {display:grid;grid-template-columns:1.5fr 1.05fr 1fr .94fr;background:#123540;color:white;padding:23px 26px;align-items:center;border-radius:18px;gap:15px;box-shadow:0 5px 10px #1634460a}
+.planSummary small {display:block;color:#c3dadd;line-height:1.46;font-size:13px}
+.planSummary strong {display:block;font-size:clamp(20px,2.3vw,27px);letter-spacing:-.7px;margin:4px 0 3px;overflow-wrap:anywhere;font-weight:600}
+.planMetric {border-left:1px solid #42616a;padding-left:clamp(14px,2.3vw,28px);min-width:0}
+.fundTotal {gap:17px;min-width:0}
+.fundTotal strong {color:#98f4d0}
+.fundTotal>div {min-width:0}
+.goalRing {position:relative;display:grid;place-items:center;width:81px;height:81px;flex:none}
+.goalRing svg {position:absolute;width:100%;height:100%;transform:rotate(-90deg)}
+.goalRing circle {stroke:#355960;stroke-width:7;fill:none}
+.goalRing .ringValue {stroke:#85edc6;stroke-linecap:round}
+.goalRing b {font-size:19px;letter-spacing:-.5px}
+.planGrid {display:grid;grid-template-columns: minmax(0,1.85fr) minmax(302px,1fr);gap:15px;margin-top:15px;align-items:start}
+.planGrid section {padding:18px 20px;min-width:0}
+.planGrid section>.line {margin-bottom:7px;flex-wrap:wrap;gap:5px}
+.planGrid p,.planGrid small {line-height:1.5}
+.planGrid button {font-size:13px}
+.planGrid .flat {padding:4px}
+.planSide {display:grid;gap:13px;min-width:0}
+.planWarning {background:#fff3df;color:#86490b;border:1px solid #f4dfbd;padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.5;margin-top:12px;overflow-wrap:anywhere}
+.planEmpty {margin:20px 0 6px;text-align:center;padding:40px 19px;background:#f4faf8;border:1px dashed #b9d6cd;border-radius:12px;color:#166758}
+.planEmpty button {margin-top:16px;background:#fff}
+.planEmpty p {max-width:360px;margin:auto;color:#43615e}
+.planFoot {padding-top:11px;border-top:1px solid #e5eded}
+.planFoot small,.planPrivacy {font-size:12px}
+.planPrivacy {display:block;margin-top:12px}
+.goalRow {border-top:1px solid #e5eded;gap:10px;padding:14px 0}
+.goalRow:first-of-type {margin-top:14px}
+.goalRow.lifting {opacity:.48}
+.goalRow.dropBefore {box-shadow:inset 0 3px #16816a}
+.goalRow.dropAfter {box-shadow:inset 0 -3px #16816a}
+.goalRow .gripBtn,.goalRow .editGoal,.goalRow .goalName {border:0;background:none;padding:0}
+.goalRow .gripBtn {cursor:grab;color:#7c9295;padding:12px 2px;margin-left:-5px}
+.goalRow .gripBtn:active {cursor:grabbing}
+.gripBtn svg {pointer-events:none}
+.goalRow .editGoal {color:#567579;padding:6px}
+.editGoal:hover,.gripBtn:hover {background:#eef5f4}
+.goalSym {height:36px;width:36px;border-radius:11px;justify-content:center;flex:none;color:#39647c;background:#eaf2f7}
+.goalSym.savings {background:#f2eefc;color:#7456a4}
+.coveredRow .goalSym {color:#12765d;background:#e3f6ef}
+.goalBody {flex:1;min-width:0}
+.goalLine,.goalSub,.sourceItem,.rateLink,.dueLink,.moneyLine {justify-content:space-between;gap:6px;flex-wrap:wrap}
+.goalRow .goalName {font-size:15px;text-align:left;overflow-wrap:anywhere;color:#1b3641;letter-spacing:-.15px}
+.goalName:hover {color:#0a6b57;text-decoration:underline}
+.amountPair {color:#5a7279;font-size:13px;overflow-wrap:anywhere}
+.amountPair b {color:#183740}
+.fundBar {border:0;background:#e6eeef;height:7px;margin:8px 0 6px;display:block;width:100%;border-radius:12px;overflow:hidden;appearance:none}
+.fundBar::-webkit-progress-bar {background:#e6eeef}
+.fundBar::-webkit-progress-value {background:#4899b2;border-radius:12px}
+.coveredRow progress::-webkit-progress-value,#goalStrip progress::-webkit-progress-value {background:#1a977a}
+#goalStrip .fundBar::-webkit-progress-bar {background:#c5e4d9}
+.goalSub {font-size:12px;color:#597079;line-height:1.4}
+.covered {font-weight:600;color:#087059;gap:3px}
+.paceRisk {color:#924716;font-weight:600}
+.paidLabel,.savedLabel {color:#466068;flex:none;width:56px;display:flex;align-items:center;justify-content:center;gap:5px;margin:0 0 0 7px;font-size:12px}
+.paidLabel,.paidLabel input,.planCheck,.planCheck input {cursor:pointer}
+.paidLabel input,.planCheck input {margin:0;width:16px;height:16px}
+.moneyLine {font-size:13px;color:#4b656e;padding:5px 0}
+.moneyLine b {color:#203a42;overflow-wrap:anywhere}
+.moneyLine.takeHome {margin-top:5px;padding-top:10px;border-top:1px solid #e5eeec}
+.moneyLine.incomeTotal {background:#e6f7ef;color:#0f6454;font-weight:600;padding:10px 11px;border-radius:9px;margin-top:8px}
+.moneyLine.incomeTotal b {font-size:16px;color:#0f6454}
+.sourceItem,.rateLink,.dueLink {color:#106957;width:100%;padding:6px 0;font-weight:500;border:0;background:none;text-align:left;overflow-wrap:anywhere}
+.sourceItem:hover,.rateLink:hover,.dueLink:hover {text-decoration:underline}
+.sourceItem span,.rateLink span,.dueLink span {min-width:0;flex:1}
+.sourceItem b,.rateLink b,.dueLink b {display:inline-flex;align-items:center;gap:6px}
+.planGrid .sourceItem {font-size:12px;padding:4px 0}
+#period {padding:6px 8px;border-radius:8px;font-size:12px;font-weight:500;max-width:120px}
+.planGrid .outlookCard p {margin:10px 0 3px;font-size:14px;color:#183740}
+.planGrid .outlookCard h2 svg {color:#15826d;margin-right:3px}
+.outlookCard small,.dateInfo small {font-size:12px}
+.rateLink {border-top:1px solid #e5edeb;border-radius:0;margin:12px 0 4px;padding:10px 0}
+#takeOff {width:100%;padding:10px;background:#f2faf7;color:#0a6653;border-color:#c6e4db}
+#takeOff svg {margin-right:4px}
+.planDays {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;margin:13px 0 1px}
+.planDays>small {font-size:12px;font-weight:600}
+.calendarCell {position:relative;min-height:78px;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:8px 6px;border-color:#dfebea;gap:5px}
+.calendarCell span {display:flex;align-items:center;justify-content:space-between;gap:1px}
+.calendarCell em {font-size:10px;color:#586b76;font-style:normal;font-weight:500}
+.calendarCell.dayOff {background:#f1f4f6;color:#4b646c}
+.calendarCell.now {border:1px solid #108568;background:#edf9f5}
+.calendarCell[aria-pressed=true] {box-shadow:inset 0 0 0 2px #146958;border-color:#146958}
+.calendarCell b {color:#0e795e;font-size:12px;overflow-wrap:anywhere}
+.calendarCell small {font-weight:500;font-size:11px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:1px 4px;margin-top:auto;background:#fff0d5;color:#8d4707;border-radius:4px}
+.calendarCell .dueOkay {background:#dff4ed;color:#105f4d}
+.dateInfo h2 {margin-bottom:12px}
+.dayActions {flex-wrap:wrap;margin-top:16px}
+.goalFormPair,.compareDays {display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
+.goalFormPair label {min-width:0;margin:0}
+.planCheck {display:flex;align-items:center;gap:10px;font-weight:500}
+.planCheck input {flex:none}
+.compareDays {grid-template-columns:1fr 1fr;margin:16px 0}
+.compareDays>div {background:#f0f7f5;padding:15px;border-radius:12px}
+.compareDays>div+div {background:#e2f5ed}
+.compareDays b {display:block;font-size:21px;color:#105644;margin:4px 0}
+#form .planWarning {margin-bottom:8px}
+@media (max-width:1020px){
+ header {gap:9px;flex-wrap:wrap;height:auto;padding:11px 0}
+ header #toolRow {flex-wrap:wrap;gap:6px}
+ header #toolRow button,.viewNav button {padding:8px;font-size:13px}
+ .planSummary {gap:12px;padding:20px}
+ .goalRing {width:66px;height:66px}
+ .goalRing b {font-size:15px}
+ .planSummary small {font-size:12px}
+ .fundTotal {gap:10px}
+ .planGrid {gap:12px}
+ .planGrid section {padding:15px}
+ .goalRow {gap:5px}
+ .goalSym {width:30px;height:30px}
+ .planDays {gap:3px}
+ .calendarCell {padding:6px 4px}
+}
+@media(max-width:890px){
+ .planGrid {grid-template-columns:1fr}
+ .planSide {display:flex;align-items:flex-start;flex-wrap:wrap;gap:14px}
+ .planSide section {flex:1;min-width:min(100%,275px);margin:0}
+ .planSummary {grid-template-columns:1.3fr 1fr;gap:18px}
+ .planMetric:nth-child(3) {border-left:0;padding-left:0}
+ .planSummary strong {font-size:22px}
+ .goalRow {gap:8px}
+ .planHead {gap:13px}
+}
+@media(max-width:640px){
+ .planActions {flex-wrap:wrap;gap:6px}
+ .planHead button {font-size:12px;padding:8px}
+ #planOptions {padding:8px}
+ #planOptions span {display:none}
+ .planSummary {gap:13px 8px;padding:15px}
+ .planSummary strong {font-size:19px}
+ .planSummary .goalRing {display:none}
+ .planMetric {padding-left:12px}
+ .goalRow {gap:5px}
+ .goalSym {display:none}
+ .paidLabel,.savedLabel {margin:0;width:45px;font-size:11px}
+ .goalRow .editGoal {padding:5px 2px}
+ .goalRow .gripBtn {margin-left:-6px}
+ .goalLine,.goalSub {gap:4px}
+ .goalRow .goalName {font-size:14px}
+ .planGrid section {padding:14px}
+ .planGrid .calendarCell {font-size:12px;padding:4px 2px;min-height:67px}
+ .calendarCell b,.calendarCell small {font-size:10px}
+ .calendarCell em {font-size:9px}
+ .planDays {gap:2px}
+ .goalFormPair,.compareDays {gap:8px}
+ .compareDays>div {padding:10px}
+ .compareDays b {font-size:17px}
+ #goalStrip {gap:6px 10px;justify-content:space-between}
+ #goalStrip span:first-child {max-width:100%}
+ #goalStrip span:last-child {margin-left:0}
+ #goalStrip progress {display:none}
+ .planGrid>.priorityCard small {font-size:12px}
+}
+@media(max-width:400px){
+ .planHead button svg {display:none}
+ #planOptions svg,.monthPicker button svg {display:block}
+}
+
+dialog.restDialog {width:510px;max-height:94vh}
+#restDeadlines {background:#fff6e7;color:#714209;border:1px solid #efd5a9;padding:13px 15px;margin-bottom:14px;border-radius:12px;font-size:13px}
+.riskHeader {display:flex;align-items:center;gap:7px;font-size:14px}
+.restList {max-height:24vh;overflow:auto}
+.riskGroup {font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;margin:12px 0 4px}
+.deadlineRow {display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;justify-content:space-between;padding:4px 0}
+.deadlineRow strong {min-width:0;overflow-wrap:anywhere;color:#3c3831}
+.deadlineRow span {font-weight:600;font-size:12px}
+.deadlineRow.urgent span {color:#a4341e}
+.riskAdvice {margin-top:8px;line-height:1.4;font-size:12px}
+.restDialog .line button {padding:11px 14px}
+@media(max-height:680px),(max-width:480px){
+ .restDialog {padding:16px}
+ .restDialog h2 {margin-bottom:10px}
+ #restDeadlines {margin-bottom:8px;padding:10px}
+ .restDialog .compareDays {margin:8px 0}
+ .restDialog .compareDays>div {padding:9px}
+ .restDialog .line:last-child {margin-top:10px}
+}
+.vacationLink,.impactTotal,.tripMonth,.tripFields {display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.vacationLink {width:100%;padding:11px 15px;background:#f2eefa;border:1px solid #dfd8f2;color:#584080;margin-top:11px;text-align:left;overflow-wrap:anywhere}
+.vacationLink strong {min-width:0}
+.vacationLink strong svg {margin-right:5px}
+.vacationLink span {font-size:13px;font-weight:500}
+.goalSym.vacation,.calendarCell.awayDay {background:#f2eefc;color:#654996}
+.awayDay em {color:#584080}
+.dayActions button {overflow-wrap:anywhere}
+dialog.tripDialog {width:575px;max-height:94vh}
+.tripDialog h2 {margin-bottom:8px}
+.tripDialog input:not([type=checkbox]) {margin-bottom:0;padding:8px 10px;font-weight:400}
+.tripDialog label {font-size:13px}
+.tripFields {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
+.tripFields label {margin:0;min-width:0}
+.tripDialog small {font-size:12px;line-height:1.4;display:block}
+.impactTotal {display:grid;grid-template-columns:1fr 1.2fr 1.15fr;border-radius:11px;padding:14px 16px;background:#e7f6f1;color:#0e6251;margin-bottom:8px}
+.impactTotal b {font-size:19px;display:block;margin-bottom:5px;overflow-wrap:anywhere}
+.impactTotal small {color:#2a6559}
+#tripImpact {margin:12px 0 9px}
+.tripMonth {border-top:1px solid #dfe9e8;margin-top:10px;padding-top:10px;font-size:13px;gap:7px}
+.tripMonth strong {color:#0c6856}
+.tripRisk {font-size:12px;color:#97570d;margin-top:8px}
+#tripImpact .planWarning {padding:10px 12px}
+#tripImpact .deadlineRow {font-size:12px}
+.tripDialog .line:last-child {margin-top:12px}
+@media(max-width:530px){
+ .tripDialog {padding:15px}
+ .impactTotal {gap:6px;padding:10px;grid-template-columns:auto auto auto}
+ .impactTotal b {font-size:15px}
+ .impactTotal small {font-size:11px}
+ .tripDialog input:not([type=checkbox]) {padding:7px 3px;font-size:12px}
+ .calendarCell.awayDay span {flex-wrap:wrap}
+ .calendarCell.awayDay em {font-size:8px}
+}

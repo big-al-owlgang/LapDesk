@@ -4,7 +4,7 @@ The [Source](../Source) folder contains the Go application, embedded HTML, CSS a
 
 ## Build the Windows executable
 
-Version 2.9 was built with Go 1.24.4 for Windows x64. To reproduce the build from the repository root in PowerShell, use the same Go version and preserve the checked-in line endings.
+Version 3.0 was built with Go 1.24.4 for Windows x64. To reproduce the build from the repository root in PowerShell, use the same Go version and preserve the checked-in line endings.
 
 ```powershell
 Set-Location Source
@@ -26,21 +26,25 @@ GOOS=windows GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-H window
 sha256sum ../Lapdesk.exe
 ```
 
-The SHA-256 of the unsigned Lapdesk 2.9 executable is `1c8895cc32385f1cc3828d23727695218d2bf62de4ac0e06793861a0033b1b02`.
+The SHA-256 of the unsigned Lapdesk 3.0 executable is `bd33d649f557229aaf0afcd03b4383f85731e01448070cf189d9360c8fff40ec`.
 
 ## Automated checks
 
-Run these commands from `Source` on Linux with a native Go toolchain, Python 3, Playwright for Python and Chromium installed. The headless tests use synthetic data and a simulated native bridge. Use an isolated test environment. The tests exercise clipboard copying and launch Chromium with its sandbox disabled.
+Run these commands from `Source` on Linux with a native Go toolchain, Python 3, Node.js 20 or later, Playwright for Python and Chromium installed. The headless tests use synthetic data and a simulated native bridge. Use an isolated test environment. The tests exercise clipboard copying and launch Chromium with its sandbox disabled.
 
 ```sh
 go vet -buildvcs=false .
 GOOS=windows GOARCH=amd64 go vet -buildvcs=false .
 go test -race -count=1 -buildvcs=false .
+node plan_test.js
 python3 test.py
+python3 test_planner.py
 python3 check_icon.py ../Lapdesk.exe
 ```
 
 Set `CHROMIUM` to the browser executable if it differs from `/usr/bin/chromium`. Set `REAL_MINUTE=1` for the full 60-second backup test. Set `PREVIEW` to an existing output directory to save demo screenshots and taskbar thumbnails.
+
+The planner tests cover priority allocation, rounding, cross-month savings, an optional vacation cost, deadlines, planned workdays, editing, backup recovery and hiding the planner. The UI tests simulate the Windows bridge and use sample records.
 
 ## Windows checks
 
@@ -50,6 +54,9 @@ Before relying on the timer, test with a sample project. Native Windows behavior
 - Confirm the inactivity limit ends a lap at the intended time, including while the window is minimized.
 - Set a six-minute task timer. After one minute, try snoozing the five-minute warning. Start a short sample lap before the deadline and confirm it stops exactly at expiry. Review the entry before saving it.
 - Check the taskbar thumbnail, close guard, CSV export and backup folder. Test restoration only with disposable data in a separate Windows account.
+
+- With an independent backup, save and close a disposable 2.9 project, then import it into an empty 3.0 profile. Confirm 2.9 records are unchanged. Check that the two apps cannot run simultaneously.
+- Verify drag reordering, the optional timer progress, days off and a vacation crossing a month boundary. Hide the planner, restart and verify that time tracking works independently.
 
 ## Icons and third-party notices
 

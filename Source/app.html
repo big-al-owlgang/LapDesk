@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Lapdesk</title>
+<style>/*DESIGN*/</style>
+<main>
+<header><div class="pair"><svg width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#116b5b"/><path d="M18 7a11 11 0 1 0 11 11M18 12v7l5 3" fill="none" stroke="#a3ffde" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="9" r="3" fill="white"/></svg><h1>Lapdesk</h1></div>
+  <div class="pair">
+    <button id="manage" class="flat">Manage projects</button>
+    <button id="backups" class="flat"><span class="dot"></span> <span id="backupLabel">Backups</span></button>
+    <button id="settings" class="flat">Settings</button>
+    <button id="export">↓ Export CSV</button>
+  </div>
+</header>
+<div id="warning" hidden></div>
+<div class="hero">
+  <div class="picker">
+    <label class="tag" for="project" id="projectLabel">Project</label>
+    <div class="pair"><select id="project" aria-label="Project"></select><button id="new">＋ Add project</button></div>
+  </div>
+  <div class="clockwrap"><small id="status" class="tag">Current lap</small><div id="clock">00:00:00</div></div>
+  <div class="actions"><button class="mint" id="toggle">Open project</button><button id="save" hidden>Save project</button></div>
+  <div id="entryHint"></div>
+  <div id="taskStrip" hidden><span id="taskCaption">Task time left</span><strong id="timeLeft"></strong><span id="taskDue"></span></div>
+</div>
+<div id="idleAlert" role="status" class="idleAlert" hidden></div>
+<section id="finance" hidden>
+  <div class="line financeHead">
+    <div class="pair"><h2>Project totals</h2><span class="badge" id="bookStatus"></span></div>
+    <div class="pair projectTools"><button class="flat" id="finishProject">Mark complete</button><button class="flat" id="details">Edit details</button><button id="notes" class="flat">Notes</button><button id="log" class="flat">Project log</button></div>
+  </div>
+  <div class="metrics">
+    <div><small>Starting date</small><b id="started"></b></div>
+    <div><small>Hourly pay</small><b id="hourly"></b></div>
+    <div><small>Total earnings</small><b id="gross"></b></div>
+    <div class="reserves"><div class="line"><small>Deposit to withholdings account</small><b id="deposit"></b></div>
+      <div class="line"><span>Tax · 35% <strong id="tax"></strong></span><span>Other · 25% <strong id="other"></strong></span></div>
+    </div>
+  </div>
+  <div id="rateHint" hidden></div>
+</section>
+<div class="grid"><section><div class="line"><h2 id="month"></h2><div class="pair"><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div>
+<div id="days"></div><div class="line"><small><span class="dot"></span> &nbsp;Time logged</small><button class="flat" id="today">Today</button></div></section>
+<section><div class="line dayHeading"><h2 id="date"></h2><div class="pair"><small id="count"></small><button type="button" id="addLap">＋ Add lap</button></div></div><div id="report"></div><small style="display:block;margin-top:10px" id="note"></small></section></div>
+
+<footer><small id="foot"></small></footer></main>
+<dialog id="modal"><form id="form"></form></dialog><div role="status" id="msg"></div>
+<dialog id="noteWindow" aria-labelledby="noteTitle">
+  <div class="noteTop">
+    <div class="noteName"><div class="tag">Project notes</div><h2 id="noteTitle"></h2></div>
+    <div id="noteTimer" hidden><span class="dot"></span> Running <strong id="noteClock"></strong> <button id="stopNoteLap" type="button">Stop lap</button></div>
+  </div>
+  <div id="idleInNotes" role="status" class="idleAlert" hidden></div>
+  <div class="switcher" role="group" aria-label="Project notes sections">
+    <button type="button" id="personalTab" aria-pressed="true">Notes</button>
+    <button type="button" id="changeTab" aria-pressed="false">Lap change log</button>
+  </div>
+  <div id="personalPane">
+  <textarea id="noteText" aria-label="Project notes" placeholder="Write or paste notes for this project…" spellcheck="false" autocomplete="off" autocorrect="off" autofocus></textarea>
+  <div class="noteMeasure"><span id="wordCount"></span><div class="noteSpace"><progress id="noteCapacity" aria-label="Storage used" max="524288" value="0"></progress><span id="noteSize"></span></div></div>
+  </div>
+  <div id="changePane" hidden>
+    <div class="changeInfo"><small>Entries are read-only. Deleting the entire log leaves your regular notes, laps and earnings intact.</small>
+    <button type="button" id="clearChangeLog" class="flat danger">Delete entire log</button></div>
+    <div id="changes" tabindex="0" aria-label="Manual lap changes"></div>
+  </div>
+  <div id="noteWarning" role="alert" hidden></div>
+  <div class="noteFooter">
+    <div><strong id="noteState" role="status"></strong><small>Notes stay in your local records and backups.</small></div>
+    <div class="pair"><button type="button" id="noteDiscard" class="flat danger" hidden>Discard unsaved changes</button>
+    <button type="button" id="noteDone" class="mint">Save &amp; close</button></div>
+  </div>
+</dialog>
+<aside id="taskAlerts" role="region" aria-label="Task reminders" popover="manual" hidden></aside>
+<script>/*LEDGER*/</script>
+<script>/*UI*/</script></html>

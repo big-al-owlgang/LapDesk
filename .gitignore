@@ -1,0 +1,27 @@
+# Lapdesk personal records and exports
+time.json*
+Before-*.json
+Lapdesk-*.json
+Backups/
+*.csv
+app.lock
+View/
+Notices.txt
+!Source/notices.txt
+
+# Local builds and test output
+*.exe
+*.exe.bak
+*.zip
+*.log
+__pycache__/
+.venv/
+dist/
+screens/
+.env
+.env.*
+*.pem
+*.pfx
+*.p12
+.DS_Store
+Thumbs.db

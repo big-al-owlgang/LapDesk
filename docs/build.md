@@ -1,10 +1,10 @@
 # Building and testing Lapdesk
 
-The [Source](../Source) folder contains the Go application, embedded HTML, CSS and JavaScript, tests, clock artwork and icon resource. The Windows application uses Microsoft Edge WebView2. The release ZIP contains the same source files as this tag.
+The [Source](../Source) folder contains the Go application, embedded HTML, CSS and JavaScript, tests, clock artwork and icon resource. The Windows application uses Microsoft Edge WebView2. Keep the sibling [Companion](../Companion) directory alongside Source for the optional browser extension tests. The release ZIP includes both directories.
 
 ## Build the Windows executable
 
-Version 3.0 was built with Go 1.24.4 for Windows x64. To reproduce the build from the repository root in PowerShell, use the same Go version and preserve the checked-in line endings.
+Version 3.0.1 was built with Go 1.24.4 for Windows x64. To reproduce the build from the repository root in PowerShell, use the same Go version and preserve the checked-in line endings.
 
 ```powershell
 Set-Location Source
@@ -26,7 +26,7 @@ GOOS=windows GOARCH=amd64 go build -buildvcs=false -trimpath -ldflags="-H window
 sha256sum ../Lapdesk.exe
 ```
 
-The SHA-256 of the unsigned Lapdesk 3.0 executable is `bd33d649f557229aaf0afcd03b4383f85731e01448070cf189d9360c8fff40ec`.
+The SHA-256 of the unsigned Lapdesk 3.0.1 executable is `8f5b5596482986b3cc557ef6eda8004b3cce27b7a1ff6f97933bdceab6abc492`.
 
 ## Automated checks
 
@@ -39,6 +39,7 @@ go test -race -count=1 -buildvcs=false .
 node plan_test.js
 python3 test.py
 python3 test_planner.py
+python3 test_companion.py
 python3 check_icon.py ../Lapdesk.exe
 ```
 
@@ -46,16 +47,21 @@ Set `CHROMIUM` to the browser executable if it differs from `/usr/bin/chromium`.
 
 The planner tests cover priority allocation, rounding, cross-month savings, an optional vacation cost, deadlines, planned workdays, editing, backup recovery and hiding the planner. The UI tests simulate the Windows bridge and use sample records.
 
+The companion test runs the shipped service worker against the local Go receiver with simulated browser APIs. To also check in a browser, install Playwright Chromium with `python3 -m playwright install chromium` and run `python3 test_companion.py --browser` with an isolated Chromium build that permits unpacked extensions. This uses intercepted test URLs. The test needs port 41283 available locally.
+
 ## Windows checks
 
-Before relying on the timer, test with a sample project. Native Windows behavior still needs a live Windows check.
+On a disposable Windows desktop, set `$env:LAPDESK_DESKTOP_TEST = "1"` in PowerShell and run `go test -v -count=1 -run TestNativeTrayAndQuestions .` from Source. This uses a temporary native window, the system tray, and the actual reminder buttons. The full integration check, `python test_windows.py ../Lapdesk.exe`, uses a test build, WebView2 and Playwright Chromium. It starts and terminates its own processes with temporary records. Use only in an isolated test account.
+
+For manual checks, start with a sample project.
 
 - Start a lap, minimize Lapdesk and verify that the green clock appears in the notification area. Restore the window from the tray.
 - Confirm the inactivity limit ends a lap at the intended time, including while the window is minimized.
+- Return after an automatic stop. Check snoozing, review without closing the entry, immediate start on Yes and no overlap with a pending work reminder.
+- Set a short DataAnnotation interval and check both methods separately. Confirm that an unrelated tab does not qualify in extension mode and that opening Lapdesk from a work reminder creates no lap.
 - Set a six-minute task timer. After one minute, try snoozing the five-minute warning. Start a short sample lap before the deadline and confirm it stops exactly at expiry. Review the entry before saving it.
 - Check the taskbar thumbnail, close guard, CSV export and backup folder. Test restoration only with disposable data in a separate Windows account.
-
-- With an independent backup, save and close a disposable 2.9 project, then import it into an empty 3.0 profile. Confirm 2.9 records are unchanged. Check that the two apps cannot run simultaneously.
+- With an independent backup, save and close a disposable 2.9 project, then import it into an empty 3.0.1 profile. Confirm 2.9 records are unchanged. Check that the two apps cannot run simultaneously.
 - Verify drag reordering, the optional timer progress, days off and a vacation crossing a month boundary. Hide the planner, restart and verify that time tracking works independently.
 
 ## Icons and third-party notices

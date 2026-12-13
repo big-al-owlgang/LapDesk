@@ -995,7 +995,7 @@ with sync_playwright() as tool:
     click('#backups');click('#confirm')
     assert 'Invalid daily earnings' in page.inner_text('#formError') and ev('window.name')==state
     click('#cancel')
-    ev('window.loadBackup=()=>new Promise(resolve=>{window.resolveBackup=resolve})')
+    ev('()=>{window.loadBackup=()=>new Promise(resolve=>{window.resolveBackup=resolve})}')
     click('#backups');click('#confirm')
     assert page.is_disabled('#confirm')
     click('#cancel');click('#new');fill('#name','New work');fill('#rate','25');click('#confirm')

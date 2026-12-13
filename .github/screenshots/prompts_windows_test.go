@@ -19,8 +19,28 @@ func captureDialog(t *testing.T, dialog *reminderWindow, path string) {
 		t.Fatal("missing dialog")
 	}
 	defer dialog.hide()
+	// The initial ShowWindow can return before the dialog or its child
+	// buttons have received their first paint messages.
+	peek := shellUser.NewProc("PeekMessageW")
+	dispatch := shellUser.NewProc("DispatchMessageW")
+	var msg [8]uintptr
+	for end := time.Now().Add(600 * time.Millisecond); time.Now().Before(end); {
+		present, _, _ := peek.Call(uintptr(unsafe.Pointer(&msg)), hwnd, 0, 0, 1)
+		if present != 0 {
+			dispatch.Call(uintptr(unsafe.Pointer(&msg)))
+		} else {
+			time.Sleep(10 * time.Millisecond)
+		}
+	}
+	shellUser.NewProc("RedrawWindow").Call(hwnd, 0, 0, 0x585)
+	dwm.NewProc("DwmFlush").Call()
+	snapshot(t, hwnd, path, "GetWindowRect", 2)
+	snapshot(t, hwnd, path[:len(path)-4]+"-client.png", "GetClientRect", 1)
+}
+
+func snapshot(t *testing.T, hwnd uintptr, path, rectAPI string, flags uintptr) {
 	var rect struct{ left, top, right, bottom int32 }
-	ok, _, _ := shellUser.NewProc("GetWindowRect").Call(hwnd, uintptr(unsafe.Pointer(&rect)))
+	ok, _, _ := shellUser.NewProc(rectAPI).Call(hwnd, uintptr(unsafe.Pointer(&rect)))
 	w, h := int(rect.right-rect.left), int(rect.bottom-rect.top)
 	if ok == 0 || w < 100 || h < 60 || w > 1600 || h > 1000 {
 		t.Fatal("unexpected bounds", w, h)
@@ -40,7 +60,7 @@ func captureDialog(t *testing.T, dialog *reminderWindow, path string) {
 	selectObject := gdi.NewProc("SelectObject")
 	old, _, _ := selectObject.Call(dc, bitmap)
 	defer selectObject.Call(dc, old)
-	ok, _, _ = shellUser.NewProc("PrintWindow").Call(hwnd, dc, 2)
+	ok, _, _ = shellUser.NewProc("PrintWindow").Call(hwnd, dc, flags)
 	if ok == 0 {
 		t.Fatal("PrintWindow failed")
 	}

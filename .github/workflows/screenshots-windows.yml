@@ -22,7 +22,6 @@ jobs:
         with:
           name: lapdesk-reminders
           path: |
-            windows-resume.png
-            windows-work.png
+            windows-*.png
           if-no-files-found: error
           retention-days: 2

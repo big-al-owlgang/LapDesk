@@ -29,3 +29,10 @@ jobs:
       - name: Check the extension and receiver using intercepted synthetic URLs
         if: always()
         run: python test_companion.py --browser
+      - name: Exercise the minimized Windows application with synthetic records
+        env:
+          LAPDESK_DESKTOP_TEST: '1'
+        run: |
+          go build -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o ../Lapdesk.exe .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -u test_windows.py ../Lapdesk.exe

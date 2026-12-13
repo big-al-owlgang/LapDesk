@@ -1,0 +1,28 @@
+name: Capture the Lapdesk 3.0.2 reminder dialogs
+on:
+  push:
+    branches: [release/v3.0.2]
+    paths: ['Source/reminder*.go', 'Source/native_windows_test.go', '.github/screenshots/**', '.github/workflows/screenshots-windows.yml']
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Render the two reminder dialogs using sample data
+        run: |
+          Copy-Item .github/screenshots/prompts_windows_test.go Source/
+          Set-Location Source
+          $env:LAPDESK_DESKTOP_TEST = "1"
+          go test -v -buildvcs=false -run '^TestCaptureLapdeskPrompts$' -count=1 .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lapdesk-reminders
+          path: |
+            windows-*.png
+          if-no-files-found: error
+          retention-days: 2

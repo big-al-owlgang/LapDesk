@@ -1,24 +1,24 @@
-# Lapdesk 3.0 user guide
+# Lapdesk 3.0.1 user guide
 
-[Download the Windows ZIP](https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.0/Lapdesk-3.0-Complete.zip) · [Back to the overview](../README.md)
+[Download the Windows ZIP](https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.1/Lapdesk-3.0.1-Complete.zip) · [Back to the overview](../README.md)
 
 ## Check the download
 
-Use **Lapdesk-3.0-Complete.zip** under the release's **Assets**. The two archives GitHub labels “Source code” are for building the app yourself.
+Use **Lapdesk-3.0.1-Complete.zip** under the release's **Assets**. The two archives GitHub labels “Source code” are for building the app yourself.
 
 In the folder where you saved the download, run this in PowerShell.
 
 ```powershell
-Get-FileHash .\Lapdesk-3.0-Complete.zip -Algorithm SHA256
+Get-FileHash .\Lapdesk-3.0.1-Complete.zip -Algorithm SHA256
 ```
 
 Compare the whole hash with the one below, ignoring capitalization.
 
 ```text
-fc9e782a2b4cd597147d21012c45e0cac048bab62b45c55de95316ef6d7874d2
+4eca8898514568eb6cf20550be38fd55b45866861262b93810b32831c4628055
 ```
 
-Right-click the ZIP, choose **Extract All**, and choose a folder such as `Documents\Lapdesk\3.0`. The enclosed `SHA256.txt` lists the hashes for the executable and icon. To check the executable, run `Get-FileHash .\Lapdesk.exe -Algorithm SHA256` in the extracted folder.
+Right-click the ZIP, choose **Extract All**, and choose a folder such as `Documents\Lapdesk\3.0.1`. The enclosed `SHA256.txt` lists hashes for the executable, icon and companion files. To check the executable, run `Get-FileHash .\Lapdesk.exe -Algorithm SHA256` in the extracted folder.
 
 A matching hash identifies the file. It cannot establish publisher identity or guarantee safety. This build is unsigned. If SmartScreen warns you, choose **Don't run** while you check the file. Use Microsoft Defender to scan the download. Keep the app closed if you see a mismatch or threat alert.
 
@@ -26,9 +26,11 @@ A matching hash identifies the file. It cannot establish publisher identity or g
 
 You can run the extracted executable directly. If you already use Lapdesk, stop the timer, save the project and exit the old version first. Keep the same Windows account, back up the data folder and extract the new version to a fresh folder. Create a new shortcut pointing to the new executable.
 
-**Import your 2.9 records before adding any projects in 3.0.** In 2.9, save your open project and exit the tray app. Back up `%LOCALAPPDATA%\Lapdesk` independently. Open 3.0 under the same Windows account and select **Import a copy from 2.9**. Check your projects, existing deadlines, notes and totals. This copies the records and timer settings. Backups stay with their original version.
+**From 3.0** · Version 3.0.1 reads the same `%LOCALAPPDATA%\Lapdesk-3` folder under the same Windows account. Skip the import. Check the existing projects, planner and settings before starting a lap.
 
-Version 3.0 writes to `%LOCALAPPDATA%\Lapdesk-3`. The two versions share an application lock. They keep separate records and changes do not sync. Stick with one version for paid work.
+**From 2.9** · Import your records before adding any projects in 3.0.1. In 2.9, save your open project and exit the tray app. Back up `%LOCALAPPDATA%\Lapdesk` independently. Open 3.0.1 under the same Windows account and select **Import a copy from 2.9**. Check your projects, existing deadlines, notes and totals. This copies the records and timer settings. Backups stay with their original version.
+
+The 2.9 and 3.x releases share a launch lock. Each series keeps its own data folder. Changes after import do not sync. Stick with one version for paid work.
 
 If Lapdesk reports a missing runtime, install [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) from Microsoft.
 
@@ -40,6 +42,44 @@ If Lapdesk reports a missing runtime, install [Microsoft Edge WebView2](https://
 4. Select a date in the calendar to see exact lap times and rounded totals.
 
 With the default inactivity setting, five minutes without mouse or keyboard input ends the current lap. Those five minutes count. Input in any app in the same Windows session resets the wait. Reading or thinking can trigger a stop. Adjust the limit or disable it under **Settings** while no project is open.
+
+## Return after an inactivity stop
+
+Lapdesk watches for the next keyboard or mouse input in your Windows session after it stops a lap for inactivity. The question also works while minimized. Manual stops never trigger it. Turn off **Settings → Timer → Ask to resume when I return** to keep the automatic stop without this question.
+
+![Example project with a stopped lap and a choice to resume, snooze or exit](resume.png)
+
+- **Yes** starts a new lap when you click. If the clock stopped at 10:05 and you click Yes at 10:13, the eight minutes between laps stay off the clock.
+- **Snooze 2 min** keeps the clock stopped and asks again two minutes later. Closing the Windows prompt also snoozes it.
+- **Exit project** shows all the laps in this entry. The project stays open for you to check them and choose **Save project**. Only saving closes the entry and posts reportable changes. You can also start another lap on an active project.
+
+If a task expires while the question is open, the deadline takes priority. The project becomes complete. Any earlier inactivity stop stays in effect.
+
+[See the lap review screen](review.png)
+
+## Optional DataAnnotation reminders
+
+With no project open, go to **Settings → DataAnnotation**. Detection starts **Off**. Choose a method, enter an interval from 1 to 1,440 minutes and save. You can change methods later. Reopen this panel to see detection status.
+
+Lapdesk asks **Are you working?** after it has detected DataAnnotation with the clock stopped for the chosen interval. The default is **30 minutes**. Keep Lapdesk open or minimized. **Yes, open Lapdesk** brings the timer forward so you can pick a project and start it yourself. **Ask later** and closing the reminder both wait another interval. Losing detection or starting the timer clears the reminder. A pending return prompt or an entry you chose to review takes priority.
+
+| Method | What it checks | What to expect |
+| --- | --- | --- |
+| Browser window titles | Visible and minimized browser windows with “DataAnnotation” or “Data Annotation” in their titles | No extra setup. It can miss background tabs or match an unrelated page. |
+| Browser extension | HTTPS tabs on `dataannotation.tech` and its subdomains, including background tabs | Requires the included Companion in each Chrome or Edge profile you want to use. |
+
+### Set up the optional extension
+
+1. Extract the ZIP and keep the **Companion** folder in its permanent location. In Lapdesk, select **Browser extension** and save.
+2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Turn on **Developer mode**, choose **Load unpacked** and select the extracted **Companion** folder containing `manifest.json`. If your browser’s policy blocks unpacked extensions, use window titles instead.
+3. Open a DataAnnotation tab, click the companion’s clock icon to refresh or wait up to a minute. Check **Settings → DataAnnotation** for a connection and detection result. If the local port is busy, use the window title option.
+4. To disable the feature, select **Off** in Lapdesk and save. To stop the installed extension checking for Lapdesk, disable it or choose **Remove** on the browser’s Extensions page.
+
+![DataAnnotation settings with example extension status and a 30-minute interval](detection.png)
+
+**Privacy** · Window titles are checked locally and discarded. The companion uses site access to query matching tabs. It includes no page scripts. It sends a yes/no result and a temporary random session ID to `127.0.0.1:41283` on the same PC. The app listens only in extension mode. It does not store the signal in backups or expose timer controls through that connection. Browser sessions expire after 90 seconds without updates, so a closed browser can take a moment to clear. The extension does not send URLs, titles, page text, task content or login details. The inactivity check uses only elapsed time since the last input.
+
+A detected window can be idle. Neither method starts a lap or submits time. Lapdesk is an independent tool and has no affiliation with DataAnnotation.
 
 ## Deadlines and completed projects
 
@@ -59,7 +99,7 @@ To reopen a project, go to **Manage projects → Complete → Edit details**, se
 
 Minimize sends Lapdesk to the system tray by default. Click the green clock near the Windows clock to reopen the window. Check the hidden icons arrow if needed. Right-click for **Open Lapdesk** or **Exit**. If you prefer the taskbar, turn off **Minimize to system tray** under **Settings**.
 
-![Settings for inactivity, tray behavior and daily rounding](settings.png)
+![Settings for inactivity, return prompts, tray behavior and daily rounding](settings.png)
 
 ## Check time and earnings
 

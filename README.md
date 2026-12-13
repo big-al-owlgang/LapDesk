@@ -5,8 +5,8 @@
 <p align="center">A free time and earnings tracker for Windows 10 and 11 (x64).<br>One project at a time. No account, ads or subscription.</p>
 
 <p align="center">
-  <strong><a href="https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.0/Lapdesk-3.0-Complete.zip">Download Lapdesk 3.0 for Windows</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/big-al-owlgang/LapDesk/releases/tag/v3.0.0">Release notes and checksums</a>
+  <strong><a href="https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.1/Lapdesk-3.0.1-Complete.zip">Download Lapdesk 3.0.1 for Windows</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/big-al-owlgang/LapDesk/releases/tag/v3.0.1">Release notes and checksums</a>
   &nbsp; · &nbsp; <a href="docs/guide.md">User guide</a>
 </p>
 
@@ -16,13 +16,25 @@ Start the clock when you begin working. Stop for a break and start another **lap
 
 ## Start tracking
 
-1. Download **Lapdesk-3.0-Complete.zip**, [check the file](docs/guide.md#check-the-download) and choose **Extract All**. Open **Lapdesk.exe** from the extracted folder. Lapdesk uses [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/).
+1. Download **Lapdesk-3.0.1-Complete.zip**, [check the file](docs/guide.md#check-the-download) and choose **Extract All**. Open **Lapdesk.exe** from the extracted folder. Lapdesk uses [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/).
 2. Choose **Add project**, check the starting date, enter your hourly pay in USD and select **Add & open**.
 3. Use **Start lap** and **Stop** throughout your session. Choose **Save project** before switching projects or exiting.
 
-**Coming from 2.9?** Save and exit 2.9 first. Keep a backup and extract 3.0 to a new folder. Choose **Import a copy from 2.9** before adding a project. The new version has its own data folder. The two copies do not sync. [Read the upgrade steps](docs/guide.md#install-or-upgrade).
+**Updating from 3.0?** Save your current project, exit Lapdesk completely and back up `%LOCALAPPDATA%\Lapdesk-3`. Extract 3.0.1 into a fresh folder. It opens your existing records automatically.
 
-**Windows security** · This executable is unsigned. SmartScreen may show “Unknown publisher.” Keep Windows protections enabled and scan the download with Defender. We tested the calculations and interface on Linux using simulated Windows input. The native Windows tray, taskbar, reminders and installer-free launch still need verification on Windows.
+**Coming from 2.9?** Save and exit 2.9 first. Keep a backup and extract 3.0.1 to a new folder. Choose **Import a copy from 2.9** before adding a project. The new version has its own data folder. The two copies do not sync. [Read the upgrade steps](docs/guide.md#install-or-upgrade).
+
+**Windows security** · This executable is unsigned. SmartScreen may show “Unknown publisher.” Keep Windows protections enabled and scan the download with Defender. [Automated Windows checks](https://github.com/big-al-owlgang/LapDesk/actions/runs/49154424589) covered the tray, all three return choices, browser window titles and the companion with sample pages. Try a sample entry on your PC before you rely on it for paid work.
+
+## New in 3.0.1 · Reminders when the clock is stopped
+
+**Back from a break?** After an inactivity stop, the next keyboard or mouse input brings up **Resume the clock?** Choose **Yes** to start a new lap now, **Snooze 2 min** to ask again or **Exit project** to [review your laps](docs/review.png) and press **Save project** yourself. The break stays off the clock.
+
+![Resume the clock after an inactivity stop](docs/resume.png)
+
+**Forgot to start the timer?** Under **Settings → DataAnnotation**, choose browser window titles or the optional Chrome and Edge extension for background tabs. With the clock stopped, the default interval is 30 minutes. **Yes, open Lapdesk** brings you back to the timer to choose a project and start it yourself. Detection starts off. Both prompts work while Lapdesk is minimized.
+
+[Set up DataAnnotation reminders](docs/guide.md#optional-dataannotation-reminders) · [See the settings](docs/detection.png) · [Review the companion source](Companion)
 
 ## Keep track of time and pay
 
@@ -33,7 +45,7 @@ Start the clock when you begin working. Stop for a break and start another **lap
 
 [Task reminder](docs/reminder.png) · [Project log](docs/log.png) · [Timer settings](docs/settings.png)
 
-## New in 3.0 · Make Ends Meet
+## Make Ends Meet
 
 **The planner is optional.** Lapdesk opens on Timer. To keep just the clock, turn off **Settings → Show Make Ends Meet tab**. Funding progress, bill dates on the timer calendar and celebrations are all off by default.
 
@@ -53,4 +65,4 @@ Lapdesk keeps records and backups locally in plain text under `%LOCALAPPDATA%\La
 
 To [report a problem](https://github.com/big-al-owlgang/LapDesk/issues), include Windows and Lapdesk versions and steps using a sample project. Keep real names, notes, pay, financial plans and backups private.
 
-[Build and test](docs/build.md) · [Third-party notices](Source/notices.txt) · [Previous release 2.9](https://github.com/big-al-owlgang/LapDesk/releases/tag/v2.9.0)
+[Build and test](docs/build.md) · [Third-party notices](Source/notices.txt) · [3.0](https://github.com/big-al-owlgang/LapDesk/releases/tag/v3.0.0) · [2.9](https://github.com/big-al-owlgang/LapDesk/releases/tag/v2.9.0)

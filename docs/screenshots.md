@@ -1,6 +1,6 @@
-# Lapdesk 3.0.1 in pictures
+# Lapdesk 3.0.2 in pictures
 
-[Download the Windows ZIP](https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.1/Lapdesk-3.0.1-Complete.zip) · [User guide](guide.md) · [Project home](../README.md)
+[Download the Windows ZIP](https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.2/Lapdesk-3.0.2-Complete.zip) · [User guide](guide.md) · [Project home](../README.md)
 
 These screenshots use sample projects and amounts. Select a screenshot to see it at full size.
 
@@ -15,14 +15,23 @@ The clock at the top shows the current lap. The calendar shows the whole day. Th
 | [![In-app question offering Yes, Snooze 2 min or Exit project](resume-question.png)](resume-question.png) | [![Review three stopped laps and their total before choosing Save project](review.png)](review.png) |
 | Choose **Yes** to time a new lap from the moment you click. | Choose **Exit project** to review each lap, then **Save project** to close the entry. |
 
+## Small windows
+
+| After pressing Stop | Two reminders at once |
+| --- | --- |
+| [![Narrow window showing the last lap, entry total, Start lap and Save project](timer-compact.png)](timer-compact.png) | [![A return prompt above a deadline alert with separate actions](both-reminders.png)](both-reminders.png) |
+| The clock keeps the last lap visible. The line below the buttons shows the total for this entry. | Answer the return question and the deadline separately. Each card scrolls when space is tight. |
+
 ## Windows reminders
 
-These are the two pop-ups you can see while Lapdesk is minimized. Windows may shorten a line of text in the pop-up.
+These are the two pop-ups you can see while Lapdesk is minimized. Both wrap their instructions. Select an image to read it at full size.
 
 | Resume the clock? | Are you working? |
 | --- | --- |
 | [![Native Windows inactivity prompt](windows-resume.png)](windows-resume.png) | [![Native Windows work reminder](windows-work.png)](windows-work.png) |
 | **Yes** starts a new lap. **Snooze 2 min** keeps the clock stopped. **Exit project** returns you to the open entry for review. | **Yes, open Lapdesk** shows the timer. Pick a project and start the lap yourself. **Ask later** waits another interval. |
+
+See the Windows dialogs with a larger font · [Resume the clock?](windows-resume-large.png) · [Are you working?](windows-work-large.png)
 
 The green clock in the system tray reopens the window. If you keep Lapdesk on the taskbar, its thumbnail shows the timer without displaying the project name or pay.
 

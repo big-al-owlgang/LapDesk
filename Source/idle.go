@@ -59,6 +59,29 @@ type idleStatus struct {
 	Issue string    `json:"issue,omitempty"`
 }
 
+// Only a persisted inactivity stop can arm a prompt. Until distinguishes a
+// snoozed question from the previous one about the same stopped draft.
+type resumeTarget struct {
+	idleStop
+	Until int64 `json:"until"`
+}
+
+func (c lapIndicator) canAsk(now int64) bool {
+	return c.phase == stopped && c.resume.Minutes > 0 && (c.deadline == 0 || now < c.deadline)
+}
+
+func (c lapIndicator) askDue(now, age int64, ok bool) bool {
+	if !c.canAsk(now) || now < c.resume.End {
+		return false
+	}
+	if c.resume.Until > 0 {
+		return now >= c.resume.Until
+	}
+	// This handles an input event that woke the PC or landed between the
+	// idle cutoff and the first check of the persisted stop.
+	return ok && age >= 0 && age <= now-c.resume.End
+}
+
 type idleMonitor struct {
 	status    idleStatus
 	retry     *idleStop

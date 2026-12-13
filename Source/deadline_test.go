@@ -108,10 +108,14 @@ func TestReminderScheduleAndTemplate(t *testing.T) {
 			t.Fatal(c, d)
 		}
 	}
-	for _, snooze := range []bool{true, false} {
-		b := reminderTemplate(snooze)
+	for _, tc := range []struct {
+		kind   dialogKind
+		snooze bool
+		count  int
+	}{{taskNotice, true, 4}, {taskNotice, false, 3}, {resumeNotice, false, 5}, {workNotice, false, 4}} {
+		b := reminderTemplate(tc.snooze, tc.kind)
 		n := int(binary.LittleEndian.Uint16(b[8:]))
-		if (snooze && n != 4) || (!snooze && n != 3) {
+		if n != tc.count {
 			t.Fatal(n)
 		}
 		i := 22

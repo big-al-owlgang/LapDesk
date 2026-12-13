@@ -15,6 +15,7 @@ type lapIndicator struct {
 	limit    int
 	project  int
 	index    int
+	resume   resumeTarget
 }
 type taskbarFrame struct{ phase, clock string }
 
@@ -23,19 +24,28 @@ const (
 	ready    = "Ready"
 	timing   = "Running"
 	stopped  = "Last lap"
-	appTitle = "Lapdesk 3.0"
+	appTitle = "Lapdesk 3.0.1"
 )
 
 func indicatorFor(data []byte) lapIndicator {
 	var snapshot struct {
-		Open        *int
-		IdleMinutes *int
-		Profiles    []struct{ Task *struct{ DueAt int64 } }
-		Laps        []struct {
-			P     int
-			S     int64
-			E     *int64
-			Draft bool
+		Open         *int
+		IdleMinutes  *int
+		ResumePrompt *bool
+		Profiles     []struct {
+			Task        *struct{ DueAt int64 }
+			CompletedAt int64
+			Archived    bool
+		}
+		Laps []struct {
+			P            int
+			S            int64
+			E            *int64
+			Draft        bool
+			IdleStop     int
+			DeadlineStop bool
+			ReviewIdle   bool
+			ResumeAt     int64
 		}
 	}
 	if json.Unmarshal(data, &snapshot) != nil || snapshot.Open == nil {
@@ -58,6 +68,17 @@ func indicatorFor(data []byte) lapIndicator {
 		}
 		if lap.Draft && result.phase == ready {
 			result = lapIndicator{phase: stopped, length: *lap.E - lap.S}
+			if i == len(snapshot.Laps)-1 && lap.IdleStop > 0 && !lap.ReviewIdle && !lap.DeadlineStop &&
+				idleMinutes(snapshot.IdleMinutes) > 0 && (snapshot.ResumePrompt == nil || *snapshot.ResumePrompt) &&
+				lap.P >= 0 && lap.P < len(snapshot.Profiles) && result.length > 0 {
+				profile := snapshot.Profiles[lap.P]
+				if !profile.Archived && profile.CompletedAt == 0 {
+					result.resume = resumeTarget{idleStop{lap.P, i, lap.S, *lap.E, lap.IdleStop}, lap.ResumeAt}
+					if profile.Task != nil {
+						result.deadline = profile.Task.DueAt
+					}
+				}
+			}
 		}
 	}
 	return result

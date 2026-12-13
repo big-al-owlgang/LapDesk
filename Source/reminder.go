@@ -30,7 +30,15 @@ func (p reminderPlan) delay(now int64) uintptr {
 
 // A modeless dialog, sized in Windows dialog units. Fixed strings only.
 // Project text is assigned to a plain static control after creation.
-func reminderTemplate(snooze bool) []byte {
+type dialogKind int
+
+const (
+	taskNotice dialogKind = iota
+	resumeNotice
+	workNotice
+)
+
+func reminderTemplate(snooze bool, kind dialogKind) []byte {
 	b := make([]byte, 0, 512)
 	word := func(x uint16) { b = binary.LittleEndian.AppendUint16(b, x) }
 	dword := func(x uint32) { b = binary.LittleEndian.AppendUint32(b, x) }
@@ -42,7 +50,9 @@ func reminderTemplate(snooze bool) []byte {
 	}
 	dword(0x80c800c0) // WS_POPUP | WS_CAPTION | WS_SYSMENU | DS_SETFONT | DS_MODALFRAME
 	dword(0x88)       // WS_EX_TOOLWINDOW | WS_EX_TOPMOST
-	if snooze {
+	if kind == resumeNotice {
+		word(5)
+	} else if snooze || kind == workNotice {
 		word(4)
 	} else {
 		word(3)
@@ -53,7 +63,13 @@ func reminderTemplate(snooze bool) []byte {
 	word(104)
 	word(0)
 	word(0)
-	str("Lapdesk · Task reminder")
+	if kind == resumeNotice {
+		str("Lapdesk · Inactivity")
+	} else if kind == workNotice {
+		str("Lapdesk · Work reminder")
+	} else {
+		str("Lapdesk · Task reminder")
+	}
 	word(10)
 	str("Segoe UI")
 	control := func(class, id, x, y, w, h uint16, style uint32, text string) {
@@ -74,6 +90,18 @@ func reminderTemplate(snooze bool) []byte {
 	}
 	control(0x82, 10, 11, 9, 218, 17, 0x80, "")    // SS_NOPREFIX
 	control(0x82, 11, 11, 28, 218, 38, 0x4080, "") // SS_ENDELLIPSIS
+	if kind == resumeNotice {
+		// IDCANCEL (2) only snoozes. No default action starts the clock.
+		control(0x80, 6, 11, 72, 46, 21, 0x10000, "Yes")
+		control(0x80, 2, 62, 72, 87, 21, 0x10000, "Snooze 2 min")
+		control(0x80, 4, 154, 72, 75, 21, 0x10000, "Exit project")
+		return b
+	}
+	if kind == workNotice {
+		control(0x80, 6, 11, 72, 113, 21, 0x10000, "Yes, open Lapdesk")
+		control(0x80, 2, 130, 72, 99, 21, 0x10000, "Ask later")
+		return b
+	}
 	if snooze {
 		control(0x80, 3, 11, 72, 108, 21, 0x10000, "Snooze")
 	}

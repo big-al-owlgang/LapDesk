@@ -104,15 +104,15 @@ const PlanUI=(()=>{
             const candidate=normalise(await readOriginal(session),Date.now())
             if(candidate.open!=null||running(candidate))throw Error('Save the open project in 2.9 before copying.')
             if(!candidate.projects.length)throw Error('No saved projects in 2.9 yet.')
-            if(!confirm('Copy '+candidate.projects.length+' project(s) and '+candidate.laps.length+' lap(s) into Lapdesk 3.0? This includes notes, logs, deadlines and timer settings. Your goals stay here. The two copies will not sync.'))return
+            if(!confirm('Copy '+candidate.projects.length+' project(s) and '+candidate.laps.length+' lap(s) into Lapdesk 3.0.1? This includes notes, logs, deadlines and timer settings. Your goals stay here. The two copies will not sync.'))return
             await commit(()=>{
-                if(db.projects.length||db.laps.length||db.open!=null)throw Error('Lapdesk 3.0 already has projects.')
+                if(db.projects.length||db.laps.length||db.open!=null)throw Error('Lapdesk 3.0.1 already has projects.')
                 if(db.plan)candidate.plan=db.plan
                 if(db.hidePlanner)candidate.hidePlanner=true
                 db=candidate
                 day=new Date(Date.now())
                 resumed=false
-            },'Copied into Lapdesk 3.0. Your 2.9 data stays separate.',true)
+            },'Copied into Lapdesk 3.0.1. Your 2.9 data stays separate.',true)
         }catch(err){message('Could not copy your records. '+(err.message||String(err)))}
     }
     function dueDays(m){

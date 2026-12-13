@@ -17,6 +17,8 @@ type reminderWindow struct {
 	parent, popup, callback uintptr
 	eval                    func(string)
 	plan                    reminderPlan
+	kind                    dialogKind
+	onWork                  func(bool)
 }
 
 func (r *reminderWindow) init(hwnd uintptr, eval func(string)) {
@@ -32,7 +34,9 @@ func (r *reminderWindow) hide() {
 	}
 }
 func (r *reminderWindow) stop() {
-	killTimer.Call(r.parent, reminderTimerID)
+	if r.kind == taskNotice {
+		killTimer.Call(r.parent, reminderTimerID)
+	}
 	r.hide()
 }
 
@@ -52,7 +56,9 @@ func (r *reminderWindow) wake(force bool) {
 func (r *reminderWindow) receive(plan reminderPlan) {
 	fresh := plan.ID != r.plan.ID
 	r.plan = plan
-	r.arm()
+	if r.kind == taskNotice {
+		r.arm()
+	}
 	if fresh || plan.ID == 0 {
 		r.hide()
 	}
@@ -66,14 +72,14 @@ func (r *reminderWindow) receive(plan reminderPlan) {
 		return
 	}
 	foreground, _, _ := shellUser.NewProc("GetForegroundWindow").Call()
-	if foreground == r.parent {
+	if foreground == r.parent && r.kind != workNotice {
 		return
 	} // in-app controls are already visible
 	var module windows.Handle
 	if err := windows.GetModuleHandleEx(windows.GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, nil, &module); err != nil {
 		return
 	}
-	b := reminderTemplate(plan.Snooze != "")
+	b := reminderTemplate(plan.Snooze != "", r.kind)
 	win, _, _ := shellUser.NewProc("CreateDialogIndirectParamW").Call(uintptr(module), uintptr(unsafe.Pointer(&b[0])), 0, r.callback, 0)
 	runtime.KeepAlive(b)
 	if win == 0 {
@@ -88,6 +94,9 @@ func (r *reminderWindow) receive(plan reminderPlan) {
 	if ok != 0 && got != 0 {
 		x := max(area.left, area.right-(rect.right-rect.left)-18)
 		y := max(area.top, area.bottom-(rect.bottom-rect.top)-18)
+		if r.kind != taskNotice {
+			y = area.top + 18
+		}
 		shellUser.NewProc("SetWindowPos").Call(win, ^uintptr(0), uintptr(x), uintptr(y), 0, 0, 0x11) // topmost, no activation or resize
 	}
 	shellUser.NewProc("ShowWindow").Call(win, 4) // SW_SHOWNOACTIVATE
@@ -107,7 +116,32 @@ func (r *reminderWindow) message(h, msg, wp, lp uintptr) uintptr {
 		return 1
 	case 0x10, 0x111: // WM_CLOSE or WM_COMMAND
 		id := wp & 0xffff
-		if h != r.popup || msg == 0x111 && (wp>>16 != 0 || id != 2 && id != 3) {
+		if h != r.popup || msg == 0x111 && wp>>16 != 0 {
+			return 0
+		}
+		if msg == 0x10 {
+			id = 2
+		}
+		if r.kind == workNotice {
+			if id != 6 && id != 2 {
+				return 0
+			}
+			r.onWork(id == 6)
+			return 1
+		}
+		if r.kind == resumeNotice {
+			if id != 6 && id != 2 && id != 4 {
+				return 0
+			}
+			at, serial := time.Now().UnixMilli(), r.plan.ID
+			r.hide()
+			if id == 4 {
+				postWindow.Call(r.parent, wmOpenLapdesk, 0, 0)
+			}
+			r.eval(fmt.Sprintf("window.answerResume?.(%d,%d,%d)", serial, id, at))
+			return 1
+		}
+		if id != 2 && id != 3 {
 			return 0
 		}
 		snooze := msg == 0x111 && id == 3

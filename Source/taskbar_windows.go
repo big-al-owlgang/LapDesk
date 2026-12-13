@@ -1,6 +1,8 @@
 package main
 
 import (
+	"encoding/json"
+	"fmt"
 	"time"
 	"unsafe"
 
@@ -40,16 +42,19 @@ var (
 // All fields belong to the window thread. The thumbnail does not rely on
 // setInterval in the WebView, which Windows can suspend when minimized.
 type taskbar struct {
-	tray           trayIcon
-	reminders      reminderWindow
-	store          *storage
-	hwnd           uintptr
-	setTitle       func(string)
-	clock          lapIndicator
-	shown          taskbarFrame
-	custom, cached bool
-	icons          [2]uintptr
-	width, height  int
+	tray               trayIcon
+	reminders          reminderWindow
+	resumeWindow       reminderWindow
+	resumeSeq, pending int
+	work               workWatcher
+	store              *storage
+	hwnd               uintptr
+	setTitle           func(string)
+	clock              lapIndicator
+	shown              taskbarFrame
+	custom, cached     bool
+	icons              [2]uintptr
+	width, height      int
 }
 
 func (b *taskbar) installIcons() {
@@ -105,16 +110,72 @@ func (b *taskbar) rememberSize() {
 	}
 }
 
-func (b *taskbar) accept(next lapIndicator) {
+func (b *taskbar) sync() {
+	raw := []byte(b.store.current())
+	next := indicatorFor(raw)
+	b.work.configure(raw, next)
 	if next == b.clock {
 		return
 	}
+	b.clearResume()
 	b.clock = next
-	if next.phase != timing {
-		killTimer.Call(b.hwnd, clockTimerID)
-	}
 	b.refresh()
 }
+func (b *taskbar) clearResume() {
+	killTimer.Call(b.hwnd, clockTimerID)
+	b.pending = 0
+	b.resumeWindow.receive(reminderPlan{})
+}
+
+// Use a Windows timer because WebView throttles javascript when minimized.
+// Keep the same ID until the view acknowledges this particular stopped lap.
+func (b *taskbar) watchReturn(now int64) {
+	c := b.clock
+	if !c.canAsk(now) {
+		b.clearResume()
+		return
+	}
+	var age int64
+	var ok bool
+	delay := int64(500)
+	if b.pending == 0 {
+		if c.resume.Until == 0 {
+			age, ok = sessionIdleAge()
+		} else {
+			delay = min(int64(60000), c.resume.Until-now)
+		}
+		if c.askDue(now, age, ok) {
+			b.resumeSeq++
+			b.pending = b.resumeSeq
+		}
+	}
+	if b.pending != 0 {
+		if b.resumeWindow.plan.ID == b.pending {
+			if c.deadline == 0 {
+				killTimer.Call(b.hwnd, clockTimerID)
+				return
+			}
+			delay = 60000
+		} else {
+			data, _ := json.Marshal(c.resume)
+			b.resumeWindow.eval(fmt.Sprintf("window.askResume?.(%d,%s)", b.pending, data))
+			delay = 1000
+		}
+	}
+	if c.deadline > now {
+		delay = min(delay, c.deadline-now)
+	}
+	setTimer.Call(b.hwnd, clockTimerID, uintptr(max(int64(20), delay)), 0)
+}
+
+func (b *taskbar) showResume(id int) {
+	if id <= 0 || id != b.pending || !b.clock.canAsk(time.Now().UnixMilli()) {
+		return
+	}
+	end := time.UnixMilli(b.clock.resume.End).Format("3:04:05 PM")
+	b.resumeWindow.receive(reminderPlan{ID: id, Title: "Resume the clock?", Project: "Stopped at " + end + ". Yes starts a new lap now. Exit project lets you review before saving."})
+}
+
 func (b *taskbar) refresh() {
 	if b.clock.phase == timing && (b.clock.limit > 0 || b.clock.deadline > 0) {
 		var age int64
@@ -123,12 +184,14 @@ func (b *taskbar) refresh() {
 			age, ok = sessionIdleAge()
 		}
 		if stop := b.store.checkIdle(b.clock, time.Now().UnixMilli(), age, ok); stop != nil {
-			killTimer.Call(b.hwnd, clockTimerID)
-			b.clock = lapIndicator{phase: stopped, length: stop.End - stop.Start}
+			b.sync()
+			return
 		}
 	}
 	now := time.Now().UnixMilli()
-	if b.clock.phase == timing {
+	if b.clock.phase == stopped {
+		b.watchReturn(now)
+	} else if b.clock.phase == timing {
 		// Align the next notification to the lap's second boundary.
 		delay := 1000 - max(int64(0), now-b.clock.started)%1000
 		if b.clock.deadline > now {
@@ -197,6 +260,10 @@ func (b *taskbar) message(msg, wp, lp uintptr) bool {
 	}
 	switch msg {
 	case wmTimer:
+		if wp == workTimerID {
+			b.work.poll()
+			return true
+		}
 		if wp == reminderTimerID {
 			if b.clock.phase == timing && b.clock.deadline > 0 && b.clock.deadline <= time.Now().UnixMilli() {
 				b.refresh()
@@ -205,22 +272,22 @@ func (b *taskbar) message(msg, wp, lp uintptr) bool {
 			return true
 		}
 		if wp == clockTimerID {
-			if b.clock.phase == timing {
-				b.refresh()
-			}
+			b.refresh()
 			return true
 		}
 	case wmTimeChange, wmPowerBroadcast:
-		if b.clock.phase == timing {
+		if b.clock.phase == timing || b.clock.phase == stopped {
 			b.refresh()
 			if msg == wmPowerBroadcast && wp == 4 && b.clock.phase == timing && b.clock.limit > 0 { // PBT_APMSUSPEND
 				b.store.markSuspend(b.clock)
 			}
 		}
 		b.reminders.wake(true)
+		b.work.poll()
 	case 6: // WM_ACTIVATE
 		if wp&65535 != 0 {
 			b.reminders.hide()
+			b.resumeWindow.hide()
 		}
 	case wmDWMCompositionChanged:
 		b.setupPreviews()
@@ -235,6 +302,8 @@ func (b *taskbar) message(msg, wp, lp uintptr) bool {
 		return b.custom && b.provideBitmap(b.width, b.height, true)
 	case wmDestroy:
 		b.reminders.stop()
+		b.work.stop()
+		b.resumeWindow.stop()
 		killTimer.Call(b.hwnd, clockTimerID)
 	}
 	return false

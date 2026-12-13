@@ -198,16 +198,16 @@ dialog.lapDialog{width:520px;max-height:94vh}
 #idleInNotes{margin:0 0 14px}
 .idleSettings{background:#eef7f4;border:1px solid #d5e9e1;border-radius:12px;padding:15px 16px;margin-bottom:21px}
 .idleSwitch{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px;margin:0}
-:is(#idleEnabled,#trayEnabled,#plannerEnabled){appearance:none;flex:none;position:relative;width:42px;height:24px;margin:0;padding:0;background:#788b91;border:0;border-radius:14px;cursor:pointer}
-:is(#idleEnabled,#trayEnabled,#plannerEnabled):checked{background:#10735e}
-:is(#idleEnabled,#trayEnabled,#plannerEnabled):before{content:"";position:absolute;top:3px;left:3px;height:18px;width:18px;background:#fff;border-radius:50%}
-:is(#idleEnabled,#trayEnabled,#plannerEnabled):checked:before{left:21px}
+:is(#idleEnabled,#trayEnabled,#plannerEnabled,#resumeEnabled){appearance:none;flex:none;position:relative;width:42px;height:24px;margin:0;padding:0;background:#788b91;border:0;border-radius:14px;cursor:pointer}
+:is(#idleEnabled,#trayEnabled,#plannerEnabled,#resumeEnabled):checked{background:#10735e}
+:is(#idleEnabled,#trayEnabled,#plannerEnabled,#resumeEnabled):before{content:"";position:absolute;top:3px;left:3px;height:18px;width:18px;background:#fff;border-radius:50%}
+:is(#idleEnabled,#trayEnabled,#plannerEnabled,#resumeEnabled):checked:before{left:21px}
 #limitRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:14px}
 #limitRow label{font-weight:400;margin:0}
 #limitRow .pair{gap:7px}
 #limitRow #idleLimit{margin:0;width:79px;padding:8px 6px 8px 10px}
 #idlePolicy{margin:13px 0 0;color:#436560}
-@media(forced-colors:active){:is(#idleEnabled,#trayEnabled,#plannerEnabled){appearance:auto}:is(#idleEnabled,#trayEnabled,#plannerEnabled):before{display:none}}
+@media(forced-colors:active){:is(#idleEnabled,#trayEnabled,#plannerEnabled,#resumeEnabled){appearance:auto}:is(#idleEnabled,#trayEnabled,#plannerEnabled,#resumeEnabled):before{display:none}}
 
 /* Review legacy saves in one project at a time. */
 .cleanupBar,.choiceBar,.emptyRow,.choiceBar label{display:flex;align-items:center;gap:12px}
@@ -297,3 +297,38 @@ dialog.projectDialog{width:492px;max-height:94vh}
 
 .traySettings small{display:block;margin-top:9px;color:#436560}
 .traySettings{margin-top:-8px}
+
+/* The return question can sit above Notes or another open editor. */
+#resumeAlert{position:fixed;inset:18px 18px auto auto;margin:0;padding:20px;width:386px;max-width:calc(100vw - 36px);max-height:calc(100vh - 36px);overflow:auto;box-shadow:0 14px 50px #082e3b45,0 2px 5px #082e3b14;background:white;color:#152e38;border-radius:18px;border:1px solid #bed8d2;z-index:81}
+#resumeAlert::backdrop{background:transparent;pointer-events:none}
+.resumeIntro{display:flex;align-items:center;gap:12px}
+.resumeIntro .tag{color:#126757;font-size:10px}
+.resumeIntro h2{margin:3px 0 0;font-size:21px;line-height:1.1}
+.pauseInfo{display:grid;gap:3px;background:#eff7f5;border-radius:10px;margin:15px 0 11px;padding:11px 13px;overflow-wrap:anywhere;color:#145a4d}
+#resumeAlert p{font-size:14px;line-height:1.5;color:#37535b}
+#resumeAlert .alarmActions{flex-wrap:wrap;gap:7px}
+#resumeAlert button{font-size:14px;flex:auto;padding:10px}
+#resumeYes{background:#116756;color:white;border-color:#116756}
+#resumeError:not(:empty){margin-top:8px}
+#reviewLaps{margin-top:12px;border-color:#b9dad0}
+#reviewLaps .line{flex-wrap:wrap;gap:6px}
+#reviewLaps>small{display:block;margin-top:6px}
+#reviewLaps ol{max-height:215px;overflow:auto;margin:10px 0 0;padding:0 0 0 22px}
+#reviewLaps li{border-top:1px solid #e5edec;padding:9px 5px}
+#reviewLaps b{color:#0a6352}
+#reviewLaps:focus{outline:none}
+dialog.settingsDialog{width:532px;padding:21px 23px}
+.settingsDialog h2{margin:0 0 13px}
+.settingsDialog h3{margin:5px 0 8px;font-size:17px}
+.settingsDialog .idleSettings{padding:12px 15px;margin-bottom:12px}
+.settingsDialog .traySettings{margin-top:0}
+.settingsDialog .traySettings small,.settingsDialog #idlePolicy{margin-top:6px}
+.settingsDialog select{margin-bottom:7px}
+.settingsDialog #limitRow{margin-top:8px}
+.settingsDialog #limitRow .pair{margin-left:auto}
+#resumeRow{font-size:15px;border-top:1px solid #d3e9e2;margin-top:9px;padding-top:10px}
+#daSchedule{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#daSchedule label{margin:0}
+#daSchedule input{margin:0;width:91px}
+#daState:not(:empty){color:#0f6251;font-weight:600;margin:12px 0 6px}
+@media(max-width:795px){body:has(#resumeAlert:not([hidden])) #taskAlerts{max-height:calc(100vh - 365px)}}

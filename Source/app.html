@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>Lapdesk 3.0</title>
+<title>Lapdesk 3.0.1</title>
 <style>/*DESIGN*/
 /*PLANCSS*/</style>
 <main>
@@ -17,7 +17,7 @@
   </div>
 </header>
 <div id="warning" hidden></div>
-<div id="importBanner" hidden><span><b>Version 3.0</b> &nbsp; Your 2.9 records stay in their own folder.</span><button id="importCopy">Import a copy from 2.9</button></div>
+<div id="importBanner" hidden><span><b>Version 3.0.1</b> &nbsp; Your 2.9 records stay in their own folder.</span><button id="importCopy">Import a copy from 2.9</button></div>
 <div id="workView">
 <div class="hero">
   <div class="picker">
@@ -31,6 +31,7 @@
 </div>
 <button type="button" id="goalStrip" hidden></button>
 <div id="idleAlert" role="status" class="idleAlert" hidden></div>
+<section id="reviewLaps" aria-label="Review open entry" hidden></section>
 <section id="finance" hidden>
   <div class="line financeHead">
     <div class="pair"><h2>Project totals</h2><span class="badge" id="bookStatus"></span></div>
@@ -87,6 +88,19 @@
   </div>
 </dialog>
 <aside id="taskAlerts" role="region" aria-label="Task reminders" popover="manual" hidden></aside>
+<aside id="resumeAlert" popover="manual" aria-labelledby="resumeTitle" aria-live="polite" hidden>
+  <div class="resumeIntro"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#116b5b"/><path d="M18 7a11 11 0 1 0 11 11M18 12v7l5 3" fill="none" stroke="#a3ffde" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="9" r="3" fill="white"/></svg>
+   <div><small class="tag">Stopped for inactivity</small><h2 id="resumeTitle">Resume the clock?</h2></div>
+  </div>
+  <div class="pauseInfo"><b id="resumeName"></b><small id="resumeEnd"></small></div>
+  <p>Yes starts a new lap now. The break stays off the clock. Exit project lets you review your laps before saving.</p>
+  <div id="resumeError" class="danger" role="alert"></div>
+  <div class="alarmActions">
+    <button type="button" id="resumeYes">Yes</button>
+    <button type="button" id="resumeLater">Snooze 2 min</button>
+    <button type="button" id="resumeExit">Exit project</button>
+  </div>
+</aside>
 <script>/*LEDGER*/</script>
 <script>/*PLAN*/</script>
 <script>/*PLANNER*/</script>

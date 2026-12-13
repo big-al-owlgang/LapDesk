@@ -100,6 +100,11 @@ func run() error {
 	bar := &taskbar{hwnd: uintptr(w.Window()), setTitle: w.SetTitle, store: store}
 	bar.reminders.init(bar.hwnd, w.Eval)
 	defer bar.reminders.stop()
+	bar.resumeWindow.kind = resumeNotice
+	bar.resumeWindow.init(bar.hwnd, w.Eval)
+	defer bar.resumeWindow.stop()
+	bar.work.init(bar.hwnd, w.Eval)
+	defer bar.work.stop()
 	denied := errors.New("Invalid session")
 	saveView := func(s string, restore bool, clear int) (*idleStop, error) {
 		event, err := store.saveFromView([]byte(s), restore, clear)
@@ -108,10 +113,23 @@ func run() error {
 		}
 		// Read the latest committed state on delivery. A timer callback
 		// may have stopped the lap after this save was queued.
-		w.Dispatch(func() { bar.accept(indicatorFor([]byte(store.current()))) })
+		w.Dispatch(bar.sync)
 		return event, nil
 	}
 	bindings := map[string]interface{}{
+		"showResume": func(key string, id int) error {
+			if key != token || id <= 0 {
+				return denied
+			}
+			w.Dispatch(func() { bar.showResume(id) })
+			return nil
+		},
+		"workStatus": func(key string) (string, error) {
+			if key != token {
+				return "", denied
+			}
+			return bar.work.status(), nil
+		},
 		"planReminder": func(key string, plan reminderPlan) error {
 			if key != token || len(plan.Title) > 320 || len(plan.Project) > 1024 || len(plan.Snooze) > 72 || plan.Next < 0 || plan.ID < 0 {
 				return denied
@@ -211,7 +229,7 @@ func run() error {
 	stopRestore := listenForRestore(bar.hwnd)
 	defer stopRestore()
 	bar.rememberSize()
-	bar.accept(indicatorFor([]byte(store.current())))
+	bar.sync()
 	bar.setupPreviews()
 	w.SetHtml(strings.NewReplacer("/*DESIGN*/", design, "/*PLANCSS*/", plannerStyle, "/*PLAN*/", planModel, "/*PLANNER*/", planner, "/*LEDGER*/", ledger, "/*UI*/", strings.Replace(ui, "SESSION_TOKEN", token, 1)).Replace(page))
 	w.Run()

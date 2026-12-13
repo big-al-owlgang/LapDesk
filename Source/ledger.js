@@ -208,6 +208,9 @@ function normalise(raw,now){
     s.rule=s.rule==='31'?'31':'even'
     s.idleMinutes??=5
     if(!Number.isInteger(s.idleMinutes)||s.idleMinutes<0||s.idleMinutes>1440)s.idleMinutes=0
+    s.resumePrompt=s.resumePrompt!==false
+    if(!['titles','extension'].includes(s.daMode))s.daMode='off'
+    if(!Number.isInteger(s.daInterval)||s.daInterval<1||s.daInterval>1440)s.daInterval=30
     s.multi=false
     s.log??=[]
     s.profiles??=[]
@@ -262,6 +265,8 @@ function toggleLap(state,now){
         l.e=Math.max(l.s+1,now)
     }else{
         if(state.laps.some(l=>l.e>now))throw Error('A lap ends in the future. Check the system clock.')
+        const previous=state.laps.at(-1)
+        if(previous?.draft){delete previous.resumeAt;delete previous.reviewIdle}
         state.laps.push({p:state.open,s:now,draft:true})
     }
 }
@@ -324,7 +329,7 @@ function saveProject(state,when){
     expireTasks(state,when)
     const p=state.open
     const logged=post(state,p,when,'Project saved')
-    for(const l of state.laps)if(l.p===p)delete l.draft
+    for(const l of state.laps)if(l.p===p){delete l.draft;delete l.resumeAt;delete l.reviewIdle}
     state.open=null
     return logged
 }

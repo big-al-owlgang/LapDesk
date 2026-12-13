@@ -119,6 +119,12 @@ func (b *taskbar) trayMessage(msg, wp, lp uintptr) bool {
 		if iconic != 0 && !t.active && minimizeToTray([]byte(b.store.current())) && t.add(b.shown) {
 			showWindow.Call(b.hwnd, 0) // SW_HIDE only after the icon was accepted
 		}
+		// An in-app prompt which was already visible should not disappear
+		// when the user minimizes to the taskbar or notification area.
+		if iconic != 0 && b.pending != 0 && b.resumeWindow.plan.ID == b.pending && b.resumeWindow.popup == 0 {
+			b.resumeWindow.plan.ID = 0
+			b.showResume(b.pending)
+		}
 		return true
 	case wmOpenLapdesk:
 		t.restore()

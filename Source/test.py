@@ -21,6 +21,8 @@ with sync_playwright() as tool:
     window.mock=+new Date(2026,10,4,9)
     Date.now=()=>mock
     window.planReminder=async(key,plan)=>{window.nativePlan=plan}
+    window.showResume=async(key,id)=>{window.lastPrompt=id}
+    window.workStatus=async()=>JSON.parse(window.name).daMode==='extension'?'Connected. DataAnnotation tab found.':'Matching browser window found.'
     window.idleChecks=0
     window.idleStatus=async()=>{idleChecks++;return {stop:window.pendingIdle,issue:window.idleWarning}}
     window.makeStop=e=>{
@@ -616,6 +618,96 @@ with sync_playwright() as tool:
     assert len(export('Laps'))==4
     assert not errors, errors
     print('Idle settings, exact cutoff, later return, restart, open project, unsaved notes, overlapping Stop and correct pay passed.')
+    # Return prompt, timer isolation, manual review, work reminder settings.
+    load({'version':2,'projects':[],'laps':[]})
+    assert ev('db.daMode==="off"&&db.daInterval===30&&db.resumePrompt')
+    click('#settings');click('#daPrefs')
+    assert page.input_value('#daMode')=='off' and page.is_hidden('#daInterval')
+    page.select_option('#daMode','titles')
+    assert page.input_value('#daInterval')=='30'
+    for invalid in ['0','1441','2.5','']:
+        fill('#daInterval',invalid)
+        assert ev('!$("daInterval").checkValidity()')
+    fill('#daInterval','9');click('#confirm')
+    page.reload()
+    eventually('db?.daMode==="titles"&&db.daInterval===9')
+    click('#settings');click('#daPrefs')
+    assert 'Matching browser' in page.inner_text('#daState')
+    page.select_option('#daMode','extension')
+    fill('#daInterval','30')
+    assert 'Load unpacked' in page.inner_text('#daHelp')
+    click('#confirm')
+    assert ev('db.daMode==="extension"&&db.daInterval===30')
+    click('#settings');click('#daPrefs')
+    screenshot('detection301')
+    page.select_option('#daMode','off');click('#confirm')
+    assert ev('db.daMode==="off"')
+    add('Response review','30')
+    lap(10*60000)
+    ev('askResume(1,{...makeStop(mock),until:0})')
+    assert page.is_hidden('#resumeAlert') and ev('!running(db)&&!db.laps.at(-1).idleStop')
+    click('#toggle')
+    ev('''mock+=12*60000;window.pendingIdle=makeStop(mock-60000);recordNativeStop(pendingIdle);
+        window.offer={...pendingIdle,until:0};askResume(2,offer)''')
+    assert page.is_visible('#resumeAlert') and ev('lastPrompt===2&&!running(db)&&db.open===0&&db.log.length===0')
+    screenshot('resume301')
+    for w in [440,625,1090]:
+        page.set_viewport_size({'width':w,'height':790})
+        assert ev('$("resumeAlert").scrollWidth<=$("resumeAlert").clientWidth&&$("resumeExit").getBoundingClientRect().right<=innerWidth')
+    click('#resumeLater')
+    assert ev('db.laps.at(-1).resumeAt===mock+120000&&!running(db)&&!resumeOffer&&db.log.length===0')
+    ev('mock+=119999;askResume(2,offer);askResume(3,{...offer,until:mock+1})')
+    assert page.is_hidden('#resumeAlert')
+    ev('mock++;askResume(3,{...offer,until:mock})')
+    assert page.is_visible('#resumeAlert')
+    at=ev('mock')
+    page.reload()
+    ev('''at=>{mock=at;const lap=db.laps.at(-1);askResume(4,{...makeStop(lap.e),until:lap.resumeAt})}''',at)
+    assert page.is_visible('#resumeAlert')
+    ev('window.fail=true;mock+=30000')
+    click('#resumeYes')
+    assert page.is_visible('#resumeError') and ev('!running(db)&&db.laps.length===2')
+    ev('window.fail=false;mock+=1000')
+    click('#resumeYes')
+    assert ev('running(db).s===mock&&db.laps.length===3&&db.laps[1].e===mock-211000&&!db.laps[1].resumeAt')
+    ev('answerResume(4,6)')
+    assert page.is_hidden('#resumeAlert') and ev('db.laps.length===3')
+    click('#notes');fill('#noteText','Pick up at example 14.')
+    ev('''mock+=6*60000;window.pendingIdle=makeStop(mock-30000);recordNativeStop(pendingIdle);
+        window.offer={...pendingIdle,until:0};askResume(5,offer)''')
+    assert page.is_visible('#resumeAlert') and page.is_hidden('#noteTimer')
+    click('#resumeExit')
+    eventually('!editor&&!busy')
+    assert page.is_visible('#reviewLaps') and page.locator('#reviewLaps li').count()==3
+    assert page.is_enabled('#save') and page.is_disabled('#project') and ev('db.open===0&&!running(db)&&db.log.length===0')
+    assert ev('selected().notes==="Pick up at example 14."&&db.laps.at(-1).reviewIdle')
+    screenshot('review301')
+    ev('askResume(6,offer);answerResume(5,6)')
+    assert page.is_hidden('#resumeAlert')
+    page.reload();page.wait_for_selector('#reviewLaps')
+    click('#save')
+    assert page.is_hidden('#reviewLaps') and ev('db.open===null&&db.log.length===1&&db.log[0].minutes===26&&db.log[0].gross===1300&&!db.laps.at(-1).reviewIdle')
+    click('#planTab')
+    ev('showWorkTimer()')
+    assert page.is_visible('#workView') and ev('db.open==null&&!running(db)')
+    click('#settings');click('#resumeEnabled');click('#confirm')
+    assert ev('!db.resumePrompt')
+    ev('mock+=2*3600000');click('#toggle');click('#toggle')
+    ev('mock+=6*60000;window.pendingIdle=makeStop(mock);recordNativeStop(pendingIdle);syncIdle()')
+    eventually('!running(db)')
+    ev('askResume(7,{...pendingIdle,until:0})')
+    assert page.is_hidden('#resumeAlert')
+    click('#save')
+    # A deadline during a prompt cancels it, even for a delayed tray response.
+    ev('''db.resumePrompt=true;selected().task=makeTask(mock,10);begin(db,0);toggleLap(db,mock);
+        window.name=JSON.stringify(db);mock+=6*60000;window.pendingIdle=makeStop(mock);recordNativeStop(pendingIdle);
+        askResume(8,{...pendingIdle,until:0})''')
+    assert page.is_visible('#resumeAlert')
+    ev('mock+=4*60000;answerResume(8,6,mock-10)')
+    eventually('!busy&&taskComplete(selected())&&!resumeOffer')
+    assert page.is_disabled('#toggle') and page.is_enabled('#save') and ev('!running(db)&&db.open===0')
+    assert not errors,errors
+    print('Return prompt, DA settings, exact snooze, stale replies, restart, write failure, explicit resume, notes, review, daily pay and expiry passed.')
     # Simulate old logs with empty saves before work and after a paid
     # session. Include an unpaid session, a real correction, notes, an
     # archived project and two entries sharing the same timestamp.

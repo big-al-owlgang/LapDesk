@@ -75,16 +75,123 @@ function autoStoppedLap(){
     const lap=db.laps.at(-1)
     return lap?.draft&&lap.p===db.open&&lap.idleStop&&lap.e!=null?lap:null
 }
+// A return is a question only. Validate both its serial and the exact
+// stopped draft again after any queued save, even for a native button.
+let resumeOffer=null,resumeWriting=false
+function matchesResume(event,now=Date.now()){
+    const lap=autoStoppedLap()
+    return !!lap&&db.idleMinutes>0&&db.resumePrompt&&!lap.deadlineStop&&!lap.reviewIdle&&
+        !taskComplete(selected(),now)&&!running(db)&&!selected().archived&&
+        event.p===db.open&&event.i===db.laps.length-1&&lap.s===event.s&&lap.e===event.e&&
+        lap.idleStop===event.minutes&&(lap.resumeAt||0)===event.until&&now>=Math.max(lap.e,event.until)
+}
+function presentResume(now){
+    if(!resumeOffer)return
+    const box=$('resumeAlert')
+    if(!matchesResume(resumeOffer.event,now)){
+        resumeOffer=null
+        if(box.hidePopover&&box.matches(':popover-open'))box.hidePopover()
+        box.hidden=true
+        return
+    }
+    const host=$('noteWindow').open?$('noteWindow'):$('modal').open?$('modal'):document.body
+    if(box.parentNode!==host)host.append(box)
+    box.hidden=false
+    if(box.showPopover&&!box.matches(':popover-open'))box.showPopover()
+}
+function askResume(id,event){
+    if(!db||busy||taskWriting||editor?.writing||resumeWriting||!event||event.minutes<=0)return
+    if(running(db)&&!event.until&&mergeIdle(db,event))draw()
+    if(!matchesResume(event)||resumeOffer&&id<resumeOffer.id)return
+    if(resumeOffer?.id!==id){
+        resumeOffer={id,event}
+        showIdleStatus()
+        $('resumeName').textContent=db.projects[event.p]
+        $('resumeEnd').textContent='Stopped '+fmtWhen(event.e)+' · '+exact(event.e-event.s)
+        $('resumeError').textContent=''
+    }
+    presentResume(Date.now())
+    if(typeof showResume==='function')showResume(session,id).catch(()=>{
+        $('resumeError').textContent='Windows reminder unavailable. Use the buttons here.'
+    })
+}
+function showWorkTimer(){
+    $('workTab').click()
+    if(!editor&&!$('modal').open&&!running(db)){
+        if(db.open===null&&db.projects.length)$('project').focus()
+        else $('toggle').focus()
+    }
+}
+async function answerResume(id,action,at=Date.now()){
+    if(!resumeOffer||resumeOffer.id!==id||resumeWriting||![6,2,4].includes(action))return
+    if(busy||taskWriting||editor?.closing){
+        setTimeout(()=>answerResume(id,action,at),100)
+        return
+    }
+    const event=resumeOffer.event
+    resumeWriting=true
+    const apply=async e=>{
+        if(resumeOffer?.id!==id||!matchesResume(event)||!matchesResume(event,at))return false
+        busy=true
+        if(e)e.writing=true
+        try{
+            const next=JSON.parse(JSON.stringify(db)),lap=next.laps[event.i]
+            delete lap.resumeAt
+            if(action===6)toggleLap(next,at)
+            else if(action===2)lap.resumeAt=at+2*minuteMS
+            else lap.reviewIdle=true
+            assertFocus(next)
+            await writeState(next)
+            db=next
+            day=new Date(action===6?at:event.e-1)
+            return true
+        }catch(err){
+            $('resumeError').textContent='Could not save your choice. The clock is still stopped. '+(err.message||String(err))
+            return false
+        }finally{busy=false}
+    }
+    let done
+    try{
+        done=editor?await queueNotes(apply):await apply()
+    }finally{
+        resumeWriting=false
+        draw()
+    }
+    if(done&&action===4){
+        if(editor)await finishNotes()
+        showWorkTimer()
+        if(!editor&&!$('modal').open)$('reviewLaps').focus({preventScroll:true})
+    }
+}
+$('resumeYes').onclick=()=>answerResume(resumeOffer?.id,6)
+$('resumeLater').onclick=()=>answerResume(resumeOffer?.id,2)
+$('resumeExit').onclick=()=>answerResume(resumeOffer?.id,4)
+
+function reviewEntry(lap){
+    const box=$('reviewLaps')
+    box.hidden=!lap?.reviewIdle
+    if(box.hidden){box.replaceChildren();return}
+    box.tabIndex=-1
+    const rows=db.laps.filter(l=>l.p===db.open&&l.draft&&l.e!=null)
+    box.innerHTML='<div class="line"><h2>Review this entry</h2><b>'+exact(rows.reduce((t,l)=>t+l.e-l.s,0))+'</b></div>'+
+        '<small>The clock is stopped. Choose Save project above when you’re ready to close this entry.</small>'+
+        '<ol>'+rows.map(l=>'<li><div class="line"><span>'+esc(fmtWhen(l.s))+' – '+
+            esc(localDate(l.s)===localDate(l.e)?new Date(l.e).toLocaleTimeString('en-US'):fmtWhen(l.e))+
+            (l.idleStop?' · Auto-stop':'')+'</span><b>'+exact(l.e-l.s)+'</b></div></li>').join('')+'</ol>'
+}
+
 function showIdleStatus(){
     const live=running(db)
     if(!live)idleIssue=''
     const lastLap=autoStoppedLap()
+    reviewEntry(lastLap)
     let text=idleIssue
     if(lastLap){
         const mins=lastLap.idleStop
         const end=new Date(lastLap.e).toLocaleTimeString('en-US')
         text='Lap stopped at '+end+' on '+human(localDate(lastLap.e))+'. Your time includes the '+(mins===1?'last minute':'last '+mins+' minutes')+' without input.'
     }
+    if(lastLap?.resumeAt>Date.now())text+=' Reminder snoozed until '+new Date(lastLap.resumeAt).toLocaleTimeString('en-US')+'.'
     if(db.open!=null&&taskComplete(selected())){
         text=(db.laps.at(-1)?.draft&&db.laps.at(-1)?.deadlineStop?'Lap stopped at the task deadline. ':'Task complete. ')+
             'Review your time and choose Save project to close this entry.'
@@ -527,35 +634,82 @@ $('finishProject').onclick=()=>{
 $('new').onclick=()=>{if(db.open==null)projectForm('new')}
 $('details').onclick=()=>{if(db.open==null)projectForm('edit')}
 $('settings').onclick=()=>{
-    const body='<div class="idleSettings"><label for="idleEnabled" class="idleSwitch"><span>Stop after inactivity</span><input id="idleEnabled" type="checkbox" role="switch"></label>'+
+    const body='<div class="switcher" role="group" aria-label="Settings section"><button id="timerPrefs" type="button" aria-pressed="true">Timer</button><button type="button" aria-pressed="false" id="daPrefs">DataAnnotation</button></div>'+
+        '<div id="timerSettings"><div class="idleSettings"><label for="idleEnabled" class="idleSwitch"><span>Stop after inactivity</span><input id="idleEnabled" type="checkbox" role="switch"></label>'+
         '<div id="limitRow"><label for="idleLimit">No mouse or keyboard input for</label><div class="pair">'+
         '<input id="idleLimit" required type="number" min="1" max="1440" step="1" aria-describedby="idlePolicy"><span id="idleUnit">minutes</span></div></div>'+
-        '<p class="hint" id="idlePolicy"></p></div>'+
+        '<p class="hint" id="idlePolicy"></p>'+
+        '<label id="resumeRow" class="idleSwitch">Ask to resume when I return<input id="resumeEnabled" type="checkbox" role="switch"></label></div>'+
         '<div class="idleSettings traySettings"><label for="trayEnabled" class="idleSwitch"><span>Minimize to system tray</span><input id="trayEnabled" type="checkbox" role="switch"></label>'+
         '<small>Click the green clock near the Windows clock to reopen Lapdesk. Look under Show hidden icons if needed.</small></div>'+
         '<div class="idleSettings traySettings"><label class="idleSwitch">Show Make Ends Meet tab<input type="checkbox" id="plannerEnabled" role="switch"></label>'+
         '<small>Optional monthly planner. Hiding it also hides goal progress, bill dates and celebrations. Your plan stays saved.</small></div>'+
         '<label>Daily rounding per project<select id="rule"><option value="even">Nearest minute · exact ties to even</option><option value="31">Round up at 31 seconds</option></select></label>'+
-        '<p class="hint">Lapdesk adds up your laps before rounding each day. Dates you’ve already saved keep their rounding rule.</p>'
-    dialog('Timer settings',body,'Save',()=>{
+        '<p class="hint">Daily totals are rounded once per project. Saved days keep their rule.</p></div>'+
+        '<div id="daSettings" hidden><h3>Are you working?</h3><p class="hint">Get a reminder if DataAnnotation is open and the clock is stopped. Yes brings you back to the timer. You choose when to start.</p>'+
+        '<label>Detect DataAnnotation<select id="daMode"><option value="off">Off</option><option value="titles">Browser window titles</option><option value="extension">Browser extension · Chrome or Edge</option></select></label>'+
+        '<p class="info" id="daHelp"></p><div class="idleSettings" id="daSchedule">'+
+        '<label for="daInterval">Ask every</label><div class="pair"><input type="number" min="1" max="1440" step="1" required id="daInterval"> minutes</div></div>'+
+        '<div id="daState" role="status"></div><small>This works while Lapdesk is open or minimized. The return prompt takes priority after an inactivity stop.</small></div>'
+    dialog('Settings',body,'Save',()=>{
         const rule=$('rule').value
         const minutes=$('idleEnabled').checked?$('idleLimit').valueAsNumber:0
         if($('idleEnabled').checked&&(!Number.isInteger(minutes)||minutes<1||minutes>1440))return message('Choose a whole number from 1 to 1,440 minutes.')
         const tray=$('trayEnabled').checked
         const hidePlanner=!$('plannerEnabled').checked
-        commit(()=>{db.rule=rule;db.idleMinutes=minutes;db.tray=tray;db.hidePlanner=hidePlanner},'Timer settings saved.')
+        const daMode=$('daMode').value,daInterval=daMode==='off'?db.daInterval:$('daInterval').valueAsNumber
+        const resumePrompt=$('resumeEnabled').checked
+        commit(()=>{Object.assign(db,{rule,idleMinutes:minutes,resumePrompt,daMode,daInterval,tray,hidePlanner})},'Settings saved.')
     })
+    $('modal').classList.add('settingsDialog')
+    $('daMode').value=db.daMode
+    $('daInterval').value=db.daInterval
+    function prefs(da){
+        $('timerPrefs').setAttribute('aria-pressed',String(!da))
+        $('daPrefs').setAttribute('aria-pressed',String(da))
+        $('timerSettings').hidden=da
+        $('daSettings').hidden=!da
+        $('modal').scrollTop=0
+        if(da)updateDetection()
+    }
+    $('timerPrefs').onclick=()=>prefs(false)
+    $('daPrefs').onclick=()=>prefs(true)
+    $('daInterval').oninvalid=()=>prefs(true)
+    $('idleLimit').oninvalid=()=>prefs(false)
+    const panel=$('daSettings')
+    async function updateDetection(){
+        if($('daSettings')!==panel||panel.hidden||!$('modal').open)return
+        const mode=$('daMode').value
+        $('daInterval').disabled=$('daSchedule').hidden=mode==='off'
+        $('daHelp').textContent={
+            off:'Choose a detection method to turn on reminders. You can switch methods or turn them off here at any time.',
+            titles:'Checks visible and minimized browser window titles for “DataAnnotation” or “Data Annotation” on this PC. Titles are never saved. Background tabs may be missed and unrelated titles can match.',
+            extension:'Save this setting. In Chrome or Edge, open Extensions, enable Developer mode and use Load unpacked to select the Companion folder from the ZIP. The extension sends only tab presence and a temporary ID to Lapdesk on this PC, including for background tabs.'
+        }[mode]
+        let state=mode!==db.daMode?'Save to apply this change.':''
+        if(mode===db.daMode&&mode!=='off'&&typeof workStatus==='function'){
+            try{state=await workStatus(session)}catch{state='Could not check detection status.'}
+        }
+        if($('daSettings')===panel&&$('daMode').value===mode)$('daState').textContent=state
+    }
+    $('daMode').onchange=updateDetection
+    const poll=setInterval(()=>{
+        if($('daSettings')!==panel||!$('modal').open)clearInterval(poll)
+        else updateDetection()
+    },3000)
     $('plannerEnabled').checked=!db.hidePlanner
     $('trayEnabled').checked=db.tray!==false
     $('rule').value=db.rule
     $('idleEnabled').checked=!!db.idleMinutes
+    $('resumeEnabled').checked=db.resumePrompt
     $('idleLimit').value=db.idleMinutes||5
     function updatePolicy(){
         const on=$('idleEnabled').checked
         $('idleLimit').disabled=!on
         $('limitRow').hidden=!on
+        $('resumeRow').hidden=!on
         $('idleUnit').textContent=$('idleLimit').valueAsNumber===1?'minute':'minutes'
-        $('idlePolicy').textContent=on?'Input in any app resets the wait. Your lap includes the full wait. After an automatic stop, press Start lap to continue.':'A lap runs until you press Stop or its task deadline arrives.'
+        $('idlePolicy').textContent=on?'Input in any app resets the wait. Your lap includes the full wait.':'A lap runs until you press Stop or its task deadline arrives.'
         $('formError').textContent=''
     }
     $('idleEnabled').onchange=updatePolicy
@@ -846,7 +1000,7 @@ async function pollBackup(){
 }
 function updateFoot(){
     const status=latestBackup?.issue?'Backup issue. Select Backups for details.':latestBackup?.timestamp?'Last local backup at '+time(latestBackup.timestamp)+'.':'Checking local backups…'
-    $('foot').textContent='Lapdesk 3.0   •   '+status+'   •   Backups run every minute while Lapdesk is open. Amounts shown in USD.'
+    $('foot').textContent='Lapdesk 3.0.1   •   '+status+'   •   Backups run every minute while Lapdesk is open. Amounts shown in USD.'
 }
 $('backups').onclick=async()=>{
     await pollBackup()
@@ -1054,6 +1208,7 @@ function wakeTasks(){
     if(!db||busy||taskWriting)return
     const now=Date.now()
     displayTask(now)
+    presentResume(now)
     if(now>=taskRetry&&db.profiles.some(prof=>prof.task&&!prof.completedAt&&prof.task.dueAt<=now)){
         return updateTasks(next=>expireTasks(next,now))
     }

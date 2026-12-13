@@ -42,6 +42,11 @@ var design string
 var notices string
 
 func ptr(s string) *uint16 { p, _ := windows.UTF16PtrFromString(s); return p }
+func desktopArea() (screenRect, bool) {
+	var area screenRect
+	ok, _, _ := shellUser.NewProc("SystemParametersInfoW").Call(0x30, 0, uintptr(unsafe.Pointer(&area)), 0) // SPI_GETWORKAREA
+	return area, ok != 0 && area.right > area.left && area.bottom > area.top
+}
 func warn(s string) {
 	windows.NewLazySystemDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(ptr(s))), uintptr(unsafe.Pointer(ptr("Lapdesk"))), 48)
 }
@@ -91,13 +96,18 @@ func run() error {
 	stop := store.schedule(time.Minute)
 	defer stop()
 	os.WriteFile(filepath.Join(dir, "Notices.txt"), []byte(notices), 0600)
-	w := web.NewWithOptions(web.WebViewOptions{DataPath: filepath.Join(dir, "View"), AutoFocus: true, WindowOptions: web.WindowOptions{Title: appTitle + "  •  Project timer", IconId: clockIconID, Width: 1110, Height: 780, Center: true}})
+	area, available := desktopArea()
+	x, y, width, height := area.initialWindow()
+	w := web.NewWithOptions(web.WebViewOptions{DataPath: filepath.Join(dir, "View"), AutoFocus: true, WindowOptions: web.WindowOptions{Title: appTitle + "  •  Project timer", IconId: clockIconID, Width: uint(width), Height: uint(height), Center: available}})
 	if w == nil {
 		return errors.New("Unable to start WebView2.")
 	}
 	defer w.Destroy()
-	w.SetSize(460, 460, web.HintMin)
+	w.SetSize(min(460, width), min(460, height), web.HintMin)
 	bar := &taskbar{hwnd: uintptr(w.Window()), setTitle: w.SetTitle, store: store}
+	if available {
+		shellUser.NewProc("SetWindowPos").Call(bar.hwnd, 0, uintptr(x), uintptr(y), uintptr(width), uintptr(height), 0x14) // SWP_NOZORDER | SWP_NOACTIVATE
+	}
 	bar.reminders.init(bar.hwnd, w.Eval)
 	defer bar.reminders.stop()
 	bar.resumeWindow.kind = resumeNotice
@@ -117,6 +127,17 @@ func run() error {
 		return event, nil
 	}
 	bindings := map[string]interface{}{
+		"showSaveFailure": func(key string) error {
+			if key != token {
+				return denied
+			}
+			w.Dispatch(func() {
+				if minimized, _, _ := shellUser.NewProc("IsIconic").Call(bar.hwnd); minimized != 0 || bar.tray.active {
+					bar.tray.restore()
+				}
+			})
+			return nil
+		},
 		"showResume": func(key string, id int) error {
 			if key != token || id <= 0 {
 				return denied

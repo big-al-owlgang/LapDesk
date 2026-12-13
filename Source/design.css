@@ -99,9 +99,9 @@ dialog .flat{padding-left:0}
  .reserves .line{flex-wrap:wrap;gap:3px}
 }
 @media(max-width:485px){
- .hero{grid-template-columns:1fr}.actions button{flex:1}
+ .hero{grid-template-columns:minmax(0,1fr)}.actions button{flex:1}
  .metrics{grid-template-columns:1fr 1fr}.metrics>div:nth-child(3){grid-column:1/-1;border:0!important;padding:0!important}
- .clockwrap{display:flex;align-items:center;justify-content:space-between}
+ .clockwrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
  #status{margin:0}.financeHead{flex-wrap:wrap}.tot{padding:10px}
 }
 .logWhen{flex-wrap:wrap;gap:3px 12px}
@@ -331,4 +331,30 @@ dialog.settingsDialog{width:532px;padding:21px 23px}
 #daSchedule label{margin:0}
 #daSchedule input{margin:0;width:91px}
 #daState:not(:empty){color:#0f6251;font-weight:600;margin:12px 0 6px}
-@media(max-width:795px){body:has(#resumeAlert:not([hidden])) #taskAlerts{max-height:calc(100vh - 365px)}}
+/* Keep both reminder stacks reachable even when a modal owns the popovers. */
+.alarmActions,.reserves .line{flex-wrap:wrap}
+#resumeAlert .alarmActions,.alarmCard .alarmActions{position:sticky;bottom:0;background:white;box-shadow:0 6px 0 9px white}
+.alarmCard .alarmActions{bottom:8px}
+#resumeAlert,#taskAlerts,#msg{overflow-wrap:anywhere}
+@media(min-width:800px){
+ body:has(#resumeAlert:not([hidden])) #taskAlerts{left:17px;right:auto}
+}
+@media(max-width:799px){
+ body:has(#resumeAlert:not([hidden])) #taskAlerts,
+ body:has(#taskAlerts:not([hidden])) #resumeAlert{max-height:calc(50vh - 23px)}
+}
+@media(max-height:600px){
+ #resumeAlert,.alarmCard{padding:12px}
+ .pauseInfo{margin:8px 0;padding:7px 9px}
+ .alarmActions{margin-top:9px}
+}
+@media(max-width:485px){
+ .clockFields,.projectMeta{grid-template-columns:minmax(0,1fr)}
+ .lapDialog input[type=time],.lapDialog input[type=date]{font-size:14px;padding:7px}
+ #resumeAlert .alarmActions,.alarmActions{gap:5px}
+ #resumeAlert button,.alarmActions button{padding:8px 6px;font-size:13px}
+}
+@media(max-width:380px){
+ #resumeAlert button,.alarmActions button{padding:7px 3px;font-size:12px}
+ .alarmCard,#resumeAlert{padding:10px}
+}

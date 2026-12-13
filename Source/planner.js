@@ -124,7 +124,7 @@ const PlanUI=(()=>{
         return dates
     }
     function celebrate(raw){
-        if(!db.plan?.preferences?.celebrate||!db.plan.goals?.length)return
+        if(!db.plan?.preferences?.celebrate||(!db.plan.goals?.length&&!db.plan.vacations?.length))return
         const before=JSON.parse(raw),m=current()
         const previous=allocate(before.plan||Plan.empty(),m,balances(before))
         const next=allocate(db.plan,m,balances(db))
@@ -136,8 +136,10 @@ const PlanUI=(()=>{
     }
     function refreshStrip(now,reset){
         const strip=$('goalStrip'),m=current()
-        strip.hidden=!db.plan?.preferences.live||!db.plan.goals.length
-        if(strip.hidden)return
+        if(!db.plan?.preferences?.live){
+            strip.hidden=true
+            return
+        }
         // Reuse saved balances, and update only when daily earnings can change.
         const id=m+':'+(db.open==null?'closed':db.open+':'+Math.floor(now/1000))
         if(!reset&&id===lastLiveKey)return
@@ -146,7 +148,8 @@ const PlanUI=(()=>{
         const pending=db.open!=null&&db.laps.some(l=>l.draft)
         const preview=pending?allocate(db.plan,m,balances(db,now)):saved
         const g=preview.rows.find(g=>!g.complete)
-        if(!preview.rows.length){strip.hidden=true;return}
+        strip.hidden=!preview.rows.length
+        if(strip.hidden){strip.replaceChildren();return}
         const label=g?'Funding '+esc(g.name):'Monthly goals covered'
         const details=g?money(g.funded)+' of '+money(g.goal):money(preview.surplus)+' surplus'
         const delta=preview.net-saved.net
@@ -159,7 +162,8 @@ const PlanUI=(()=>{
         $('importBanner').hidden=typeof readOriginal!=='function'||db.projects.length>0||db.laps.length>0
         const hide=!!db.hidePlanner
         if(previousDay!==today()){
-            if(previousDay&&month===monthOf(previousDay)&&focusDate===previousDay)setMonth(current())
+            // An open editor must keep the month shown when it was opened.
+            if(previousDay&&!$('modal').open&&month===monthOf(previousDay)&&focusDate===previousDay)setMonth(current())
             previousDay=today()
         }
         $('planTab').parentElement.hidden=hide

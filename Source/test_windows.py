@@ -2,6 +2,7 @@
 Run with LAPDESK_DESKTOP_TEST=1 and pass the path to the test build.
 """
 import ctypes as c
+from ctypes.wintypes import RECT
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,7 @@ user.IsIconic.argtypes=[c.c_void_p]
 user.PostMessageW.argtypes=[c.c_void_p,c.c_uint,c.c_size_t,c.c_ssize_t]
 user.GetWindowThreadProcessId.argtypes=[c.c_void_p,c.POINTER(c.c_ulong)]
 user.GetWindowTextW.argtypes=[c.c_void_p,c.c_wchar_p,c.c_int]
+user.GetWindowRect.argtypes=[c.c_void_p,c.POINTER(RECT)]
 app=Path(sys.argv[1]).resolve()
 
 def windows(process):
@@ -62,6 +64,10 @@ def test_choice(action):
         try:
             hwnd=until(lambda:next((h for k,h in windows(process).items() if 'Last lap' in k),0),process,'open draft')
             until(lambda:'resumePrompt' in read(),process,'WebView initialization')
+            area,window=RECT(),RECT()
+            assert user.SystemParametersInfoW(0x30,0,c.byref(area),0)
+            assert user.GetWindowRect(hwnd,c.byref(window))
+            assert area.left<=window.left and area.top<=window.top and window.right<=area.right and window.bottom<=area.bottom
             assert user.PostMessageW(hwnd,0x112,0xf020,0) # SC_MINIMIZE
             until(lambda:user.IsIconic(hwnd),process,'minimize')
             popup=until(lambda:windows(process).get('Lapdesk · Inactivity'),process,'native popup')

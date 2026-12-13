@@ -298,3 +298,24 @@ func TestLargeNotesAndRecovery(t *testing.T) {
 	check(t, s.save([]byte(copy), true))
 	checkFile(t, s.file, string(data))
 }
+
+func TestRestoreGuardAndRecoveryNames(t *testing.T) {
+	s := setup(t)
+	check(t, s.save([]byte(second), false))
+	s.guardNotes(true)
+	if s.save([]byte(first), true) == nil {
+		t.Fatal("restore allowed while editing notes")
+	}
+	checkFile(t, s.file, second)
+	s.guardNotes(false)
+	now := time.Now().UTC()
+	dir := filepath.Dir(s.file)
+	file := func(at time.Time) string { return filepath.Join(dir, "Before-restore-"+at.Format(stampLayout)+".json") }
+	check(t, os.WriteFile(file(now), []byte(first), 0600))
+	s.mu.Lock()
+	err := s.writeRecovery(dir, "Before-restore-", now)
+	s.mu.Unlock()
+	check(t, err)
+	checkFile(t, file(now), first)
+	checkFile(t, file(now.Add(time.Millisecond)), second)
+}

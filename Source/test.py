@@ -22,6 +22,7 @@ with sync_playwright() as tool:
     Date.now=()=>mock
     window.planReminder=async(key,plan)=>{window.nativePlan=plan}
     window.showResume=async(key,id)=>{window.lastPrompt=id}
+    window.showSaveFailure=async()=>{window.revealFailedSave=true}
     window.workStatus=async()=>JSON.parse(window.name).daMode==='extension'?'Connected. DataAnnotation tab found.':'Matching browser window found.'
     window.idleChecks=0
     window.idleStatus=async()=>{idleChecks++;return {stop:window.pendingIdle,issue:window.idleWarning}}
@@ -109,6 +110,7 @@ with sync_playwright() as tool:
     ev('window.snapshot=window.name;mock+=1800000+20000')
     click('#toggle')
     assert ev('db.log.length===0 && db.open===0 && !running(db)')
+    assert page.inner_text('#clock')=='00:30:20' and page.inner_text('#status').lower()=='last lap'
     lap(1800000+20000)
     assert ev('db.log.length===0 && db.laps.length===2')
     assert page.inner_text('#gross')=='$30.50'
@@ -667,6 +669,7 @@ with sync_playwright() as tool:
     ev('window.fail=true;mock+=30000')
     click('#resumeYes')
     assert page.is_visible('#resumeError') and ev('!running(db)&&db.laps.length===2')
+    assert ev('window.revealFailedSave===true')
     ev('window.fail=false;mock+=1000')
     click('#resumeYes')
     assert ev('running(db).s===mock&&db.laps.length===3&&db.laps[1].e===mock-211000&&!db.laps[1].resumeAt')
@@ -985,4 +988,34 @@ with sync_playwright() as tool:
     assert ev('db.log.length===1&&db.log[0].minutes===1&&db.log[0].gross===60')
     assert not errors,errors
     print('Tray setting and persistence, overlapping reminders, another running project, narrow layouts, retries, reboot, archived timers and deadline recovery passed.')
+    # A delayed read must not replace a newer entry after Cancel.
+    ev("""window.snapshot=JSON.stringify({version:2,projects:['Broken'],laps:[],profiles:[
+        {date:'2026-11-01',rate:3000,book:{'2026-11-01':null}}]})""")
+    state=ev('window.name')
+    click('#backups');click('#confirm')
+    assert 'Invalid daily earnings' in page.inner_text('#formError') and ev('window.name')==state
+    click('#cancel')
+    ev('window.loadBackup=()=>new Promise(resolve=>{window.resolveBackup=resolve})')
+    click('#backups');click('#confirm')
+    assert page.is_disabled('#confirm')
+    click('#cancel');click('#new');fill('#name','New work');fill('#rate','25');click('#confirm')
+    state=ev('window.name')
+    ev('resolveBackup(JSON.stringify({version:2,projects:[],laps:[]}))')
+    page.wait_for_timeout(100)
+    assert ev('window.name')==state and ev('db.open===1')
+    # New York advances an hour in March and repeats an hour in November.
+    for date,a,before,after in [('2026-03-08','01:50:00','-05:00','-04:00'),('2026-11-01','01:50:00','-04:00','-05:00')]:
+        ev("""([date,a,offset])=>{
+            const s=normalise(JSON.stringify({version:2,projects:['Overnight'],laps:[],selected:0,
+                profiles:[{date,rate:3000,book:{}}]}),mock)
+            const from=+new Date(date+'T'+a+offset)
+            begin(s,0);toggleLap(s,from);toggleLap(s,from+1200000);saveProject(s,mock)
+            db=s;day=new Date(from);draw()
+        }""",[date,a,before])
+        assert 'UTC'+before in page.inner_text('#report') and 'UTC'+after in page.inner_text('#report')
+        row=export('Laps')[0]
+        assert row['Start (local)'].endswith(before) and row['End (local)'].endswith(after)
+        assert row['Daily total minutes']=='20' and row['Daily earnings USD']=='10.00'
+    assert not errors,errors
+    print('Cancelled restore, last lap display and daylight saving transitions passed.')
     b.close()

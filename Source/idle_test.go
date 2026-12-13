@@ -169,6 +169,11 @@ func TestIdleRaceAndRetry(t *testing.T) {
 		t.Fatal("Idle notice did not clear after UI sync")
 	}
 	verifyIdleLap(t, s, 400000, "typed during autosave")
+	if s.save([]byte(working), true) == nil || s.current() != next {
+		t.Fatal("A restore replaced an open draft")
+	}
+	closed := strings.Replace(strings.Replace(next, `"open":0`, `"open":null`, 1), `"draft":true`, `"draft":false`, 1)
+	check(t, s.save([]byte(closed), false))
 	check(t, s.save([]byte(working), true))
 	if indicatorFor([]byte(s.current())).phase != timing {
 		t.Fatal("Unexpected stale notice across restore")

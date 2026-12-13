@@ -130,9 +130,14 @@ func (s *storage) recoveryCopy(prefix string) error {
 	if err := os.MkdirAll(s.folder, 0700); err != nil {
 		return err
 	}
-	// Reserve a fresh timestamp even if two saves share a millisecond.
-	for when := time.Now().UTC(); ; when = when.Add(time.Millisecond) {
-		target := filepath.Join(s.folder, prefix+when.Format(stampLayout)+".json")
+	return s.writeRecovery(s.folder, prefix, time.Now().UTC())
+}
+
+// Preserve every recovery point, including restores in the same millisecond
+// or after the system clock was changed. Caller holds s.mu.
+func (s *storage) writeRecovery(dir, prefix string, when time.Time) error {
+	for ; ; when = when.Add(time.Millisecond) {
+		target := filepath.Join(dir, prefix+when.Format(stampLayout)+".json")
 		if _, err := os.Lstat(target); err == nil {
 			continue
 		} else if !os.IsNotExist(err) {
@@ -155,8 +160,11 @@ func (s *storage) writeLocked(data []byte, restoring bool, clear int) error {
 		return errors.New("Invalid timer data")
 	}
 	if restoring {
-		path := filepath.Join(filepath.Dir(s.file), "Before-restore-"+time.Now().UTC().Format(stampLayout)+".json")
-		if err := atomic(path, s.data); err != nil {
+		var previous struct{ Open *int }
+		if s.notesOpen || json.Unmarshal(s.data, &previous) != nil || previous.Open != nil {
+			return errors.New("Close Notes and save the open project before restoring records.")
+		}
+		if err := s.writeRecovery(filepath.Dir(s.file), "Before-restore-", time.Now().UTC()); err != nil {
 			return err
 		}
 	}

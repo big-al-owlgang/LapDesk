@@ -2,7 +2,7 @@ name: Attach the verified Windows build to the 2.9 draft
 on:
   push:
     branches: [release/v2.9.0]
-    paths: [Lapdesk-2.9-Complete.zip]
+    paths: [Lapdesk-2.9-Complete.zip, .github/workflows/attach-windows.yml]
 
 permissions:
   contents: write
@@ -24,7 +24,8 @@ jobs:
           expected=49e78c49c76722b054ea1a1e004856bd7714d99a2731ac42eaa5e44976085202
           test "$(gh api "$api/commits/v2.9.0" --jq .sha)" = c4cdc644f68c4aff3efaf049a4e641aa4198490d
           test "$(gh api "$api/releases/480550725" --jq '.draft and .tag_name == "v2.9.0"')" = true
-          gh api -H "Accept: application/vnd.github.raw+json" "$api/contents/$file?ref=$GITHUB_SHA" > "$file"
+          blob=$(gh api "$api/contents/$file?ref=$GITHUB_SHA" --jq .sha)
+          gh api "$api/git/blobs/$blob" --jq .content | base64 --decode > "$file"
           printf '%s  %s\n' "$expected" "$file" > SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
           gh release upload v2.9.0 "$file" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY"

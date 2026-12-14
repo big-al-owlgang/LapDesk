@@ -1,6 +1,6 @@
-# Lapdesk 3.0.2 in pictures
+# Lapdesk 3.0.3 in pictures
 
-[Download the Windows ZIP](https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.2/Lapdesk-3.0.2-Complete.zip) · [User guide](guide.md) · [Project home](../README.md)
+[Download the Windows ZIP](https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.3/Lapdesk-3.0.3-Complete.zip) · [User guide](guide.md) · [Project home](../README.md)
 
 These screenshots use sample projects and amounts. Select a screenshot to see it at full size.
 
@@ -43,14 +43,14 @@ The green clock in the system tray reopens the window. If you keep Lapdesk on th
 
 ## DataAnnotation settings
 
-Detection is optional. With no project open, choose **Settings → DataAnnotation**, select a method and save. These examples show the default 30-minute interval.
+Detection is optional. With no project open, choose **Settings → DataAnnotation**, select a method and save. Reopen the panel to see whether Lapdesk found the site. These examples show a 30-minute interval with 24 minutes and 35 seconds left. **Test pop-up** checks the notification without changing the countdown or creating a lap.
 
 | Browser window titles | Browser extension |
 | --- | --- |
 | [![Settings for visible and minimized browser titles](settings-titles.png)](settings-titles.png) | [![Settings for matching tabs in Chrome and Edge](settings-extension.png)](settings-extension.png) |
 | No installation. An unrelated title can match, and a background tab may be missed. | Includes background tabs. Load the **Companion** folder from the ZIP in Chrome or Edge. |
 
-[Setup instructions and privacy details](guide.md#optional-dataannotation-reminders)
+[Test the reminder in one minute](guide.md#check-a-reminder-without-logging-time) · [Setup instructions and privacy details](guide.md#optional-dataannotation-reminders)
 
 ## Time and earnings
 

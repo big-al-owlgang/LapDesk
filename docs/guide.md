@@ -1,24 +1,24 @@
-# Lapdesk 3.0.2 user guide
+# Lapdesk 3.0.3 user guide
 
-[Download the Windows ZIP](https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.2/Lapdesk-3.0.2-Complete.zip) · [Screenshots](screenshots.md) · [Back to the overview](../README.md)
+[Download the Windows ZIP](https://github.com/big-al-owlgang/LapDesk/releases/download/v3.0.3/Lapdesk-3.0.3-Complete.zip) · [Screenshots](screenshots.md) · [Back to the overview](../README.md)
 
 ## Check the download
 
-Use **Lapdesk-3.0.2-Complete.zip** under the release's **Assets**. The two archives GitHub labels “Source code” are for building the app yourself.
+Use **Lapdesk-3.0.3-Complete.zip** under the release's **Assets**. The two archives GitHub labels “Source code” are for building the app yourself.
 
 In the folder where you saved the download, run this in PowerShell.
 
 ```powershell
-Get-FileHash .\Lapdesk-3.0.2-Complete.zip -Algorithm SHA256
+Get-FileHash .\Lapdesk-3.0.3-Complete.zip -Algorithm SHA256
 ```
 
 Compare the whole hash with the one below, ignoring capitalization.
 
 ```text
-33672d7b71b8282e4f048a21ad5a3ed701dded79871b885bc02f38fd92cb587a
+49852db81a18ac1ca2ee018d762af7955922e6795e98d6c41c4345bf019814f1
 ```
 
-Right-click the ZIP, choose **Extract All**, and choose a folder such as `Documents\Lapdesk\3.0.2`. The enclosed `SHA256.txt` lists hashes for the executable, icon and companion files. To check the executable, run `Get-FileHash .\Lapdesk.exe -Algorithm SHA256` in the extracted folder.
+Right-click the ZIP, choose **Extract All**, and choose a folder such as `Documents\Lapdesk\3.0.3`. The enclosed `SHA256.txt` lists hashes for the executable, icon and companion files. To check the executable, run `Get-FileHash .\Lapdesk.exe -Algorithm SHA256` in the extracted folder.
 
 A matching hash identifies the file. It cannot establish publisher identity or guarantee safety. This build is unsigned. If SmartScreen warns you, choose **Don't run** while you check the file. Use Microsoft Defender to scan the download. Keep the app closed if you see a mismatch or threat alert.
 
@@ -26,9 +26,9 @@ A matching hash identifies the file. It cannot establish publisher identity or g
 
 You can run the extracted executable directly. If you already use Lapdesk, stop the timer, save the project and exit the old version first. Keep the same Windows account, back up the data folder and extract the new version to a fresh folder. Create a new shortcut pointing to the new executable.
 
-**From 3.0 or 3.0.1** · Version 3.0.2 reads the same `%LOCALAPPDATA%\Lapdesk-3` folder under the same Windows account. Skip the import. Check the existing projects, planner and settings before starting a lap.
+**From 3.0, 3.0.1 or 3.0.2** · Version 3.0.3 reads the same `%LOCALAPPDATA%\Lapdesk-3` folder under the same Windows account. Skip the import. Check the existing projects, planner and settings before starting a lap.
 
-**From 2.9** · Import your records before adding any projects in 3.0.2. In 2.9, save your open project and exit the tray app. Back up `%LOCALAPPDATA%\Lapdesk` independently. Open 3.0.2 under the same Windows account and select **Import a copy from 2.9**. Check your projects, existing deadlines, notes and totals. This copies the records and timer settings. Backups stay with their original version.
+**From 2.9** · Import your records before adding any projects in 3.0.3. In 2.9, save your open project and exit the tray app. Back up `%LOCALAPPDATA%\Lapdesk` independently. Open 3.0.3 under the same Windows account and select **Import a copy from 2.9**. Check your projects, existing deadlines, notes and totals. This copies the records and timer settings. Backups stay with their original version.
 
 The 2.9 and 3.x releases share a launch lock. Each series keeps its own data folder. Changes after import do not sync. Stick with one version for paid work.
 
@@ -61,23 +61,39 @@ If a task expires while the question is open, the deadline takes priority. The p
 
 With no project open, go to **Settings → DataAnnotation**. Detection starts **Off**. Choose a method, enter an interval from 1 to 1,440 minutes and save. You can change methods later. Reopen this panel to see detection status.
 
-Lapdesk asks **Are you working?** after it has detected DataAnnotation with the clock stopped for the chosen interval. The default is **30 minutes**. Keep Lapdesk open or minimized. **Yes, open Lapdesk** brings the timer forward so you can pick a project and start it yourself. **Ask later** and closing the reminder both wait another interval. Losing detection or starting the timer clears the reminder. A pending return prompt or an entry you chose to review takes priority.
+Lapdesk asks **Are you working?** after it has detected DataAnnotation with the clock stopped for the chosen interval. The default is **30 minutes**. Keep Lapdesk open or minimized. **Yes, open Lapdesk** brings the timer forward so you can pick a project and start it yourself. **Ask later** and closing the reminder both wait another interval. Starting a lap clears the reminder. When detection drops out, Lapdesk hides the alert and pauses the countdown. A full interval without a match resets it. A pending return prompt or an entry you chose to review takes priority.
 
 | Method | What it checks | What to expect |
 | --- | --- | --- |
-| Browser window titles | Visible and minimized browser windows with “DataAnnotation” or “Data Annotation” in their titles | No extra setup. It can miss background tabs or match an unrelated page. |
+| Browser window titles | The selected tab in each visible or minimized browser window with “DataAnnotation” or “Data Annotation” in the title | No extra setup. It can miss background tabs or match an unrelated page. |
 | Browser extension | HTTPS tabs on `dataannotation.tech` and its subdomains, including background tabs | Requires the included Companion in each Chrome or Edge profile you want to use. |
 
 [Compare both settings screens](screenshots.md#dataannotation-settings)
 
+### Check a reminder without logging time
+
+1. Save and close the project. Leave the clock stopped and Lapdesk running. In **Settings → DataAnnotation**, choose **Browser window titles** or **Browser extension**, set **Ask every** to 1 minute and save.
+2. Open a DataAnnotation page. For title detection, keep the tab selected in its own browser window. For extension detection, [install the Companion](#set-up-the-optional-extension) first.
+3. Reopen **Settings → DataAnnotation**. When a match appears, choose **Test pop-up**. Dismissing the test leaves the next scheduled question and your laps unchanged.
+4. Minimize Lapdesk. After about a minute of detection you should see **Are you working?** Choose **Yes, open Lapdesk** to return to the timer. When you finish testing, restore your preferred interval.
+
+| What you see | What to check |
+| --- | --- |
+| No matching window | Make sure the selected tab’s title includes DataAnnotation. If the page only says “Projects”, use the extension in Chrome or Edge. |
+| Waiting for the extension | Load the extracted Companion folder in the same browser profile as the DA tab. Click its clock icon to refresh. |
+| Wait paused | The signal dropped. When it returns, the remaining wait continues unless the gap lasted a full interval. |
+| Resume the clock? | Mouse or keyboard activity followed an automatic stop. Answer that question or finish reviewing the entry before expecting a work reminder. |
+
 ### Set up the optional extension
+
+The 3.0.2 Companion still works if its folder stays in place. If you move or delete that folder, load the new copy.
 
 1. Extract the ZIP and keep the **Companion** folder in its permanent location. In Lapdesk, select **Browser extension** and save.
 2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Turn on **Developer mode**, choose **Load unpacked** and select the extracted **Companion** folder containing `manifest.json`. If your browser’s policy blocks unpacked extensions, use window titles instead.
 3. Open a DataAnnotation tab, click the companion’s clock icon to refresh or wait up to a minute. Check **Settings → DataAnnotation** for a connection and detection result. If the local port is busy, use the window title option.
 4. To disable the feature, select **Off** in Lapdesk and save. To stop the installed extension checking for Lapdesk, disable it or choose **Remove** on the browser’s Extensions page.
 
-![DataAnnotation settings with example extension status and a 30-minute interval](detection.png)
+![The extension has detected a tab. The remaining wait and Test pop-up appear below the 30-minute interval.](detection.png)
 
 **Privacy** · Window titles are checked locally and discarded. The companion uses site access to query matching tabs. It includes no page scripts. It sends a yes/no result and a temporary random session ID to `127.0.0.1:41283` on the same PC. The app listens only in extension mode. It does not store the signal in backups or expose timer controls through that connection. Browser sessions expire after 90 seconds without updates, so a closed browser can take a moment to clear. The extension does not send URLs, titles, page text, task content or login details. The inactivity check uses only elapsed time since the last input.
 

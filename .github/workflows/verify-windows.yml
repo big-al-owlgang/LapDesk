@@ -1,0 +1,38 @@
+name: Check Lapdesk 3.0.3 on Windows
+on:
+  push:
+    branches: [release/v3.0.3]
+    paths: ['Source/**', 'Companion/**', '.github/workflows/verify-windows.yml']
+
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: Source
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check the tray and the reminder buttons on a temporary window
+        env:
+          LAPDESK_DESKTOP_TEST: '1'
+        run: go test -buildvcs=false -v -count=1 -run 'TestNativeTrayAndQuestions|TestWindowFitsWorkArea|TestTrayLayoutAndPrivacy|TestReminderScheduleAndTemplate|TestResume|TestWork|TestExtension|TestCompanion|TestBriefAndExtendedSignalLoss|TestTabSwitchRepro|TestDetectionScope|TestIdle|TestDeadline' .
+      - name: Install Playwright Chromium for a disposable test profile
+        if: always()
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install chromium --no-shell
+      - name: Check the extension and receiver using intercepted synthetic URLs
+        if: always()
+        run: python test_companion.py --browser
+      - name: Exercise the minimized Windows application with synthetic records
+        env:
+          LAPDESK_DESKTOP_TEST: '1'
+        run: |
+          go build -buildvcs=false -trimpath -ldflags="-H windowsgui -s -w" -o ../Lapdesk.exe .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -u test_windows.py ../Lapdesk.exe

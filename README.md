@@ -77,4 +77,12 @@ Lapdesk keeps records and backups locally in plain text under `%LOCALAPPDATA%\La
 
 To [report a problem](https://github.com/big-al-owlgang/LapDesk/issues), include Windows and Lapdesk versions and steps using a sample project. Keep real names, notes, pay, financial plans and backups private.
 
+## Support Lapdesk
+
+Lapdesk is free. If it makes your workday easier, you’re welcome to leave a tip.
+
+[![Buy me a coffee via PayPal](docs/paypal-coffee.svg)](https://paypal.me/BigALsLuxuryCrdbrd)
+
+You can also send a tip in PayPal using `bigalsluxurycardboard@gmail.com`.
+
 [Build and test](docs/build.md) · [Third-party notices](Source/notices.txt) · [3.0.1](https://github.com/big-al-owlgang/LapDesk/releases/tag/v3.0.1) · [3.0](https://github.com/big-al-owlgang/LapDesk/releases/tag/v3.0.0) · [2.9](https://github.com/big-al-owlgang/LapDesk/releases/tag/v2.9.0)

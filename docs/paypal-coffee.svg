@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202 42" width="202" height="42" role="img" aria-labelledby="title">
+  <title id="title">Buy me a coffee via PayPal</title>
+  <rect x=".5" y=".5" width="201" height="41" rx="11" fill="#103e35" stroke="#4ebf98"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 12c2-2-2-3 0-5m6 5c2-2-2-3 0-5" stroke="#9ceaca" stroke-width="1.6" fill="none"/>
+    <path d="M30 17h1.7a4 4 0 1 1 0 8H29" stroke="#9ceaca" stroke-width="2.2" fill="none"/>
+    <path d="M12 15h18v7a9 9 0 0 1-18 0Z" fill="#9ceaca"/>
+    <path d="M21 18.4v4.2l3 1.7" stroke="#103e35" stroke-width="1.8" fill="none"/>
+    <path d="M12 33h19" stroke="#9ceaca" stroke-width="1.8"/>
+    <path d="M178 26l10-10m-9 0h9v9" stroke="#9ceaca" stroke-width="1.8" fill="none"/>
+  </g>
+  <text x="105" y="26" text-anchor="middle" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="700">Buy me a coffee</text>
+</svg>

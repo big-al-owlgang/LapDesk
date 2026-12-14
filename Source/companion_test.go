@@ -79,6 +79,10 @@ func TestLiveCompanion(t *testing.T) {
 	defer c.server.Close()
 	fmt.Println("listening")
 	deadline := time.Now().Add(40 * time.Second)
+	heartbeat := os.Getenv("LAPDESK_HEARTBEAT_TEST") == "1"
+	if heartbeat {
+		deadline = deadline.Add(100 * time.Second)
+	}
 	for _, want := range []bool{false, true, false} {
 		for {
 			if time.Now().After(deadline) {
@@ -90,6 +94,16 @@ func TestLiveCompanion(t *testing.T) {
 			time.Sleep(40 * time.Millisecond)
 		}
 		fmt.Printf("open=%t\n", want)
+		if heartbeat && want {
+			end := time.Now().Add(92 * time.Second)
+			for time.Now().Before(end) {
+				if _, open := c.state(time.Now()); !open {
+					t.Fatal("lost background tab before close")
+				}
+				time.Sleep(100 * time.Millisecond)
+			}
+			fmt.Println("background detection remained live beyond 90s")
+		}
 	}
 	// Keep listening until the driver has checked the final response.
 	var done [1]byte

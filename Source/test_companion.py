@@ -38,11 +38,15 @@ with tempfile.TemporaryDirectory() as d, (sync_playwright() if '--browser' in sy
                 raise AssertionError([w.url for w in context.service_workers])
             print('Worker started',worker.url)
             def verify(opened):
-                title=worker.evaluate('async()=>{await refresh();return chrome.action.getTitle({})}')
-                if 'Connected' not in title:
-                    print(worker.evaluate("""async()=>{try{const r=await post('');return [r.status,await r.text()]}catch(e){return String(e)}}"""))
-                assert ('Connected' in title and ('tab open' in title)==opened),title
-                context.pages[0].wait_for_timeout(250)
+                # Observe automatic updates. Calling refresh here would hide
+                # a broken tab listener or a missing background heartbeat.
+                for _ in range(50):
+                    title=worker.evaluate('chrome.action.getTitle({})')
+                    if 'Connected' in title and ('tab open' in title)==opened:
+                        context.pages[0].wait_for_timeout(250)
+                        return
+                    context.pages[0].wait_for_timeout(100)
+                raise AssertionError(title)
             verify(False)
             home=context.pages[0]
             home.goto('https://dataannotation.tech.example.invalid/')
@@ -51,6 +55,9 @@ with tempfile.TemporaryDirectory() as d, (sync_playwright() if '--browser' in sy
             task.goto('https://app.dataannotation.tech/workers/tasks/sample')
             home.bring_to_front()
             verify(True)
+            if os.getenv('LAPDESK_HEARTBEAT_TEST')=='1':
+                # Leave the tab alone beyond the receiver's 90-second TTL.
+                home.wait_for_timeout(95000)
             task.close()
             verify(False)
             context.close()

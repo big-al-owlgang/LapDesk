@@ -81,7 +81,7 @@ func (r *reminderWindow) receive(plan reminderPlan) {
 	}
 	foreground, _, _ := shellUser.NewProc("GetForegroundWindow").Call()
 	minimized, _, _ := shellUser.NewProc("IsIconic").Call(r.parent)
-	if foreground == r.parent && minimized == 0 && r.kind != workNotice {
+	if foreground == r.parent && minimized == 0 && r.kind != workNotice && r.kind != testNotice {
 		return
 	} // in-app controls are already visible
 	r.showDialog(reminderTemplate(plan.Snooze != "", r.kind))
@@ -128,6 +128,13 @@ func (r *reminderWindow) message(h, msg, wp, lp uintptr) uintptr {
 		}
 		if msg == 0x10 {
 			id = 2
+		}
+		if r.kind == testNotice {
+			if id != 2 {
+				return 0
+			}
+			r.receive(reminderPlan{})
+			return 1
 		}
 		if r.kind == workNotice {
 			if id != 6 && id != 2 {

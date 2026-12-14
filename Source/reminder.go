@@ -36,6 +36,7 @@ const (
 	taskNotice dialogKind = iota
 	resumeNotice
 	workNotice
+	testNotice
 )
 
 func reminderTemplate(snooze bool, kind dialogKind) []byte {
@@ -76,7 +77,7 @@ func dialogTemplate(snooze bool, kind dialogKind, points uint16) []byte {
 	word(0)
 	if kind == resumeNotice {
 		str("Lapdesk · Inactivity")
-	} else if kind == workNotice {
+	} else if kind == workNotice || kind == testNotice {
 		str("Lapdesk · Work reminder")
 	} else {
 		str("Lapdesk · Task reminder")

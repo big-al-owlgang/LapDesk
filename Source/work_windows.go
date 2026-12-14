@@ -68,6 +68,7 @@ func checkBrowser(hwnd, _ uintptr) uintptr {
 // All state except the published status belongs to the window thread.
 type workWatcher struct {
 	window     reminderWindow
+	preview    reminderWindow
 	settings   workSettings
 	schedule   workSchedule
 	lastStatus syncatomic.Value
@@ -75,24 +76,35 @@ type workWatcher struct {
 	serial     int
 }
 
+type workReport struct {
+	Text    string `json:"text"`
+	CanTest bool   `json:"canTest"`
+}
+
 func (w *workWatcher) init(hwnd uintptr, eval func(string)) {
 	w.window.kind = workNotice
 	w.window.init(hwnd, eval)
 	w.window.onWork = w.answer
+	w.preview.kind = testNotice
+	w.preview.init(hwnd, eval)
 }
-func (w *workWatcher) status() string {
-	s, _ := w.lastStatus.Load().(string)
+func (w *workWatcher) status() workReport {
+	s, _ := w.lastStatus.Load().(workReport)
 	return s
+}
+func (w *workWatcher) clearNotices() {
+	w.window.receive(reminderPlan{})
+	w.preview.receive(reminderPlan{})
 }
 func (w *workWatcher) stop() {
 	killTimer.Call(w.window.parent, workTimerID)
-	w.window.receive(reminderPlan{})
+	w.clearNotices()
 	if w.receiver != nil {
 		w.receiver.server.Close()
 		w.receiver = nil
 	}
 	w.schedule = workSchedule{}
-	w.lastStatus.Store("")
+	w.lastStatus.Store(workReport{})
 	w.settings = workSettings{}
 }
 func (w *workWatcher) configure(raw []byte, clock lapIndicator) {
@@ -108,25 +120,45 @@ func (w *workWatcher) configure(raw []byte, clock lapIndicator) {
 	}
 	w.settings = cfg
 	w.schedule = workSchedule{}
-	w.window.receive(reminderPlan{})
+	w.clearNotices()
 	if cfg.mode == "" {
 		return
 	}
-	setTimer.Call(w.window.parent, workTimerID, 5000, 0)
+	if id, _, _ := setTimer.Call(w.window.parent, workTimerID, 5000, 0); id == 0 {
+		w.lastStatus.Store(workReport{Text: "Windows could not schedule reminders. Restart Lapdesk."})
+		return
+	}
 	w.poll()
+}
+
+// Run the saved detector again. Test the same topmost Windows dialog without
+// answering the real question, advancing its schedule or touching any lap.
+func (w *workWatcher) testPopup() {
+	w.poll()
+	if !w.status().CanTest || w.preview.popup != 0 {
+		return
+	}
+	w.serial++
+	w.preview.receive(reminderPlan{ID: w.serial, Title: "DataAnnotation detected", Project: "This is a test. Your clock and next reminder are unchanged."})
+	if w.preview.popup == 0 {
+		w.lastStatus.Store(workReport{Text: "DataAnnotation detected, but Windows could not open the test pop-up.", CanTest: true})
+	}
 }
 func (w *workWatcher) poll() {
 	cfg := w.settings
 	if cfg.mode == "" {
 		return
 	}
-	if !cfg.eligible {
-		w.lastStatus.Store("Reminders paused for this entry.")
+	now := time.Now()
+	ms := now.UnixMilli()
+	if !cfg.eligible || cfg.deadline > 0 && ms >= cfg.deadline {
+		w.schedule = workSchedule{}
+		w.clearNotices()
+		w.lastStatus.Store(workReport{Text: "Reminders paused for this entry."})
 		return
 	}
-	now := time.Now()
 	detected := false
-	status := "No matching browser window."
+	status := "No matching window. Select the DA tab in its own browser window."
 	if cfg.mode == "titles" {
 		// A failed enumeration must not be mistaken for a match.
 		detected = browserOpen()
@@ -146,21 +178,29 @@ func (w *workWatcher) poll() {
 			}
 		}
 	}
-	w.lastStatus.Store(status)
-	if !w.schedule.step(now.UnixMilli(), cfg.minutes, detected && (cfg.deadline == 0 || now.UnixMilli() < cfg.deadline)) {
-		if w.window.plan.ID != 0 {
-			w.window.receive(reminderPlan{})
+	if !w.schedule.step(ms, cfg.minutes, detected) {
+		if !detected {
+			w.clearNotices()
 		}
+		w.lastStatus.Store(workReport{Text: status + w.schedule.progress(ms), CanTest: detected})
 		return
 	}
-	if w.window.plan.ID == 0 {
+	w.preview.receive(reminderPlan{})
+	if w.window.popup == 0 {
 		w.serial++
 		w.window.receive(reminderPlan{ID: w.serial, Title: "Are you working?", Project: "DataAnnotation is open and the clock is stopped.\r\nOpen Lapdesk to choose a project and start a lap."})
 	}
+	if w.window.popup == 0 {
+		status += " Could not display the reminder. Retrying."
+	} else {
+		status += " Reminder open."
+	}
+	w.lastStatus.Store(workReport{Text: status})
 }
 func (w *workWatcher) answer(yes bool) {
 	w.window.receive(reminderPlan{})
 	w.schedule.answered(time.Now().UnixMilli(), w.settings.minutes)
+	w.poll()
 	if yes {
 		postWindow.Call(w.window.parent, wmOpenLapdesk, 0, 0)
 		w.window.eval("window.showWorkTimer?.()")

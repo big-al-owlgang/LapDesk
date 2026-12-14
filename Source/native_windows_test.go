@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net/http"
 	"os"
 	"runtime"
 	"strings"
@@ -110,7 +111,38 @@ func TestNativeTrayAndQuestions(t *testing.T) {
 		b.resumeWindow.plan.ID = 0
 	}
 	b.clearResume()
-	b.work.window.receive(reminderPlan{ID: 1, Title: "Are you working?"})
+	// Model the companion's yes/no state without requiring a real DA session.
+	// The preview can only follow a match and must not answer a real reminder.
+	b.work.settings = workSettings{mode: "extension", minutes: 1, eligible: true}
+	receiver := &companion{server: &http.Server{}, sessions: map[string]presence{}}
+	b.work.receiver = receiver
+	b.work.testPopup()
+	if b.work.preview.popup != 0 || b.work.status().CanTest {
+		t.Fatal("test offered without a signal")
+	}
+	receiver.sessions["sample"] = presence{time.Now(), true}
+	b.work.poll()
+	next := b.work.schedule.next
+	if !b.work.status().CanTest || next == 0 {
+		t.Fatal("missing signal", b.work.status())
+	}
+	b.work.testPopup()
+	checkButton(&b.work.preview, 2)
+	if b.work.schedule.next != next {
+		t.Fatal("test changed deadline")
+	}
+	b.work.testPopup()
+	b.work.schedule.next = time.Now().UnixMilli() - 1
+	b.message(wmTimer, workTimerID, 0)
+	if b.work.preview.popup != 0 || b.work.status().CanTest {
+		t.Fatal("preview took priority over real reminder")
+	}
+	checkButton(&b.work.window, 2)
+	if b.work.schedule.next < time.Now().UnixMilli()+59000 {
+		t.Fatal("Ask later failed")
+	}
+	b.work.schedule.next = time.Now().UnixMilli() - 1
+	b.message(wmTimer, workTimerID, 0)
 	checkButton(&b.work.window, 6)
 	if !strings.Contains(script, "showWorkTimer") {
 		t.Fatal("work prompt did not return to timer")
@@ -119,6 +151,12 @@ func TestNativeTrayAndQuestions(t *testing.T) {
 	if !visible(h) {
 		t.Fatal("restore command failed")
 	}
+	b.work.testPopup()
+	b.work.configure([]byte(`{"daMode":"extension","daInterval":1}`), lapIndicator{phase: timing})
+	if b.work.preview.popup != 0 || b.work.window.popup != 0 || b.work.status().CanTest || b.work.schedule.next != 0 {
+		t.Fatal("reminder or preview survived starting the clock")
+	}
+	b.work.stop()
 	showWindow.Call(h, 0)
 	b.reminders.receive(reminderPlan{ID: 1, Title: "Task reminder", Project: strings.Repeat("W", 120) + "  (+12 more)", Snooze: "Snooze 5 min"})
 	checkReminderText(t, &b.reminders)

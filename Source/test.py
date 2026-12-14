@@ -23,7 +23,9 @@ with sync_playwright() as tool:
     window.planReminder=async(key,plan)=>{window.nativePlan=plan}
     window.showResume=async(key,id)=>{window.lastPrompt=id}
     window.showSaveFailure=async()=>{window.revealFailedSave=true}
-    window.workStatus=async()=>JSON.parse(window.name).daMode==='extension'?'Connected. DataAnnotation tab found.':'Matching browser window found.'
+    window.testCount=0
+    window.testWorkPopup=async()=>testCount++
+    window.workStatus=async()=>({text:JSON.parse(window.name).daMode==='extension'?'Connected. DataAnnotation tab found. Next reminder in about 25m 00s.':'Matching browser window found. Next reminder in about 8m 55s.',canTest:true})
     window.idleChecks=0
     window.idleStatus=async()=>{idleChecks++;return {stop:window.pendingIdle,issue:window.idleWarning}}
     window.makeStop=e=>{
@@ -625,6 +627,7 @@ with sync_playwright() as tool:
     assert ev('db.daMode==="off"&&db.daInterval===30&&db.resumePrompt')
     click('#settings');click('#daPrefs')
     assert page.input_value('#daMode')=='off' and page.is_hidden('#daInterval')
+    assert 'off' in page.inner_text('#daState') and page.is_hidden('#daTest')
     page.select_option('#daMode','titles')
     assert page.input_value('#daInterval')=='30'
     for invalid in ['0','1441','2.5','']:
@@ -635,13 +638,27 @@ with sync_playwright() as tool:
     eventually('db?.daMode==="titles"&&db.daInterval===9')
     click('#settings');click('#daPrefs')
     assert 'Matching browser' in page.inner_text('#daState')
+    assert '8m 55s' in page.inner_text('#daState')
+    stored=ev('window.name')
+    click('#daTest')
+    assert ev('testCount===1 && db.open===null && !db.laps.length && !db.log.length')
+    assert ev('window.name')==stored and page.is_visible('#modal')
+    fill('#daInterval','11')
+    assert page.is_hidden('#daTest') and 'Save' in page.inner_text('#daState')
+    fill('#daInterval','9')
+    assert page.is_visible('#daTest')
     page.select_option('#daMode','extension')
+    assert page.is_hidden('#daTest')
     fill('#daInterval','30')
     assert 'Load unpacked' in page.inner_text('#daHelp')
     click('#confirm')
     assert ev('db.daMode==="extension"&&db.daInterval===30')
     click('#settings');click('#daPrefs')
     screenshot('detection301')
+    assert page.is_visible('#daTest') and 'DataAnnotation tab found' in page.inner_text('#daState')
+    ev('window.workStatus=async()=>({text:"Waiting for the extension.",canTest:false})')
+    click('#timerPrefs');click('#daPrefs')
+    assert page.is_hidden('#daTest') and 'Waiting' in page.inner_text('#daState')
     page.select_option('#daMode','off');click('#confirm')
     assert ev('db.daMode==="off"')
     add('Response review','30')

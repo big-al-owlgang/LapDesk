@@ -330,7 +330,11 @@ dialog.settingsDialog{width:532px;padding:21px 23px}
 #daSchedule{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #daSchedule label{margin:0}
 #daSchedule input{margin:0;width:91px}
-#daState:not(:empty){color:#0f6251;font-weight:600;margin:12px 0 6px}
+#daCheck{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f1f4f5;border-radius:10px;padding:12px 14px;margin:12px 0 8px}
+#daState{flex:1 1 190px;min-width:0;color:#425c65;font-size:13px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+#daCheck.detected{background:#e7f7f0}
+#daCheck.detected #daState{color:#0b614f}
+#daTest{font-size:13px;padding:8px 11px;border-color:#b3dad0;color:#0f6251}
 /* Keep both reminder stacks reachable even when a modal owns the popovers. */
 .alarmActions,.reserves .line{flex-wrap:wrap}
 #resumeAlert .alarmActions,.alarmCard .alarmActions{position:sticky;bottom:0;background:white;box-shadow:0 6px 0 9px white}

@@ -653,11 +653,12 @@ $('settings').onclick=()=>{
         '<small>Optional monthly planner. Hiding it also hides goal progress, bill dates and celebrations. Your plan stays saved.</small></div>'+
         '<label>Daily rounding per project<select id="rule"><option value="even">Nearest minute · exact ties to even</option><option value="31">Round up at 31 seconds</option></select></label>'+
         '<p class="hint">Daily totals are rounded once per project. Saved days keep their rule.</p></div>'+
-        '<div id="daSettings" hidden><h3>Are you working?</h3><p class="hint">Get a reminder if DataAnnotation is open and the clock is stopped. Yes brings you back to the timer. You choose when to start.</p>'+
+        '<div id="daSettings" hidden><h3>Are you working?</h3><p class="hint">Remind me when DataAnnotation is open and my clock is stopped. I’ll choose when to start a lap.</p>'+
         '<label>Detect DataAnnotation<select id="daMode"><option value="off">Off</option><option value="titles">Browser window titles</option><option value="extension">Browser extension · Chrome or Edge</option></select></label>'+
         '<p class="info" id="daHelp"></p><div class="idleSettings" id="daSchedule">'+
         '<label for="daInterval">Ask every</label><div class="pair"><input type="number" min="1" max="1440" step="1" required id="daInterval"> minutes</div></div>'+
-        '<div id="daState" role="status"></div><small>This works while Lapdesk is open or minimized. The return prompt takes priority after an inactivity stop.</small></div>'
+        '<div id="daCheck"><span id="daState" role="status"></span><button type="button" id="daTest" hidden>Test pop-up</button></div>'+
+        '<small id="daPolicy">Keep Lapdesk open or minimized. A lost match pauses the wait. A full interval without a match resets it. The return prompt takes priority after an inactivity stop.</small></div>'
     dialog('Settings',body,'Save',()=>{
         const rule=$('rule').value
         const minutes=$('idleEnabled').checked?$('idleLimit').valueAsNumber:0
@@ -683,23 +684,45 @@ $('settings').onclick=()=>{
     $('daPrefs').onclick=()=>prefs(true)
     $('daInterval').oninvalid=()=>prefs(true)
     $('idleLimit').oninvalid=()=>prefs(false)
-    const panel=$('daSettings')
+    const panel=$('daSettings'),test=$('daTest')
+    let request=0
     async function updateDetection(){
         if($('daSettings')!==panel||panel.hidden||!$('modal').open)return
-        const mode=$('daMode').value
-        $('daInterval').disabled=$('daSchedule').hidden=mode==='off'
+        const mode=$('daMode').value,seq=++request
+        $('daInterval').disabled=$('daSchedule').hidden=$('daPolicy').hidden=mode==='off'
         $('daHelp').textContent={
-            off:'Choose a detection method to turn on reminders. You can switch methods or turn them off here at any time.',
-            titles:'Checks visible and minimized browser window titles for “DataAnnotation” or “Data Annotation” on this PC. Titles are never saved. Background tabs may be missed and unrelated titles can match.',
-            extension:'Save this setting. In Chrome or Edge, open Extensions, enable Developer mode and use Load unpacked to select the Companion folder from the ZIP. The extension sends only tab presence and a temporary ID to Lapdesk on this PC, including for background tabs.'
+            off:'Choose a detection method and save to enable reminders. Inactivity and return prompts work separately.',
+            titles:'Checks the selected tab of each browser window, even when minimized. The title must include “DataAnnotation” or “Data Annotation”. Titles are never saved. For background tabs, use the extension.',
+            extension:'In Chrome or Edge, open Extensions, enable Developer mode and choose Load unpacked. Select the Companion folder from the ZIP. It checks background tabs too and sends only a yes/no result and a temporary ID to Lapdesk on this PC.'
         }[mode]
-        let state=mode!==db.daMode?'Save to apply this change.':''
-        if(mode===db.daMode&&mode!=='off'&&typeof workStatus==='function'){
-            try{state=await workStatus(session)}catch{state='Could not check detection status.'}
+        const changed=mode!==db.daMode||mode!=='off'&&$('daInterval').valueAsNumber!==db.daInterval
+        let state=changed?'Save, then reopen DataAnnotation settings to check detection.':'Reminders are off.',canTest=false
+        if(!changed&&mode!=='off'){
+            try{
+                const report=await workStatus(session)
+                state=report.text||'Checking for DataAnnotation…'
+                canTest=report.canTest===true
+            }catch{state='Could not check detection status.'}
         }
-        if($('daSettings')===panel&&$('daMode').value===mode)$('daState').textContent=state
+        if($('daSettings')!==panel||seq!==request)return
+        if($('daState').textContent!==state)$('daState').textContent=state
+        test.hidden=!canTest
+        $('daCheck').classList.toggle('detected',canTest)
+    }
+    test.onclick=async()=>{
+        if(test.hidden||test.disabled)return
+        test.disabled=true
+        try{
+            await testWorkPopup(session)
+            await updateDetection()
+        }catch{
+            if($('daSettings')===panel)$('formError').textContent='Could not request a test pop-up.'
+        }finally{
+            test.disabled=false
+        }
     }
     $('daMode').onchange=updateDetection
+    $('daInterval').oninput=updateDetection
     const poll=setInterval(()=>{
         if($('daSettings')!==panel||!$('modal').open)clearInterval(poll)
         else updateDetection()
@@ -1021,7 +1044,7 @@ async function pollBackup(){
 }
 function updateFoot(){
     const status=latestBackup?.issue?'Backup issue. Select Backups for details.':latestBackup?.timestamp?'Last local backup at '+time(latestBackup.timestamp)+'.':'Checking local backups…'
-    $('foot').textContent='Lapdesk 3.0.2   •   '+status+'   •   Backups run every minute while Lapdesk is open. Amounts shown in USD.'
+    $('foot').textContent='Lapdesk 3.0.3   •   '+status+'   •   Backups run every minute while Lapdesk is open. Amounts shown in USD.'
 }
 $('backups').onclick=async()=>{
     if(busy||editor||$('modal').open)return

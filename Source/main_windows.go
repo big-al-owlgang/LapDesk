@@ -145,9 +145,16 @@ func run() error {
 			w.Dispatch(func() { bar.showResume(id) })
 			return nil
 		},
-		"workStatus": func(key string) (string, error) {
+		"testWorkPopup": func(key string) error {
 			if key != token {
-				return "", denied
+				return denied
+			}
+			w.Dispatch(bar.work.testPopup)
+			return nil
+		},
+		"workStatus": func(key string) (workReport, error) {
+			if key != token {
+				return workReport{}, denied
 			}
 			return bar.work.status(), nil
 		},

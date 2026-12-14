@@ -86,6 +86,11 @@ def main():
             if name=='settings':
                 click('#daPrefs')
                 inspect('detection')
+                ev("""()=>{db.daMode='titles';window.workStatus=async()=>({text:'Matching browser window found. Next reminder in about 29m 55s.',canTest:true})}""")
+                p.select_option('#daMode','titles')
+                p.wait_for_selector('#daTest')
+                inspect('detectionMatch')
+                ev("db.daMode='off'")
             click('#cancel')
         click('#notes')
         inspect('notes')

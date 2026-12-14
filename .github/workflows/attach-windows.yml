@@ -1,0 +1,31 @@
+name: Attach the verified Windows build to the 3.0.3 draft
+on:
+  push:
+    branches: [release/v3.0.3]
+    paths: [Lapdesk-3.0.3-Complete.zip, .github/workflows/attach-windows.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    if: github.repository == 'big-al-owlgang/LapDesk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the archive and attach it to the existing draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          file=Lapdesk-3.0.3-Complete.zip
+          expected=49852db81a18ac1ca2ee018d762af7955922e6795e98d6c41c4345bf019814f1
+          test "$(gh api "$api/commits/v3.0.3" --jq .sha)" = f0ad5fd60a2b497bd15fde7c55c766b158eb6d0d
+          test "$(gh api "$api/releases/482311069" --jq '.draft and .tag_name == "v3.0.3"')" = true
+          blob=$(gh api "$api/contents/$file?ref=$GITHUB_SHA" --jq .sha)
+          gh api "$api/git/blobs/$blob" --jq .content | base64 --decode > "$file"
+          printf '%s  %s\n' "$expected" "$file" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          gh release upload v3.0.3 "$file" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY"
